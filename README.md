@@ -24,10 +24,20 @@ One shared feed is enough for most teams. Set up your own copy only if you want 
 | `triage_rules.md` | What to keep, what to drop and how to label it |
 | `collector.py` | Searches the news, groups stories and prepares them for the page |
 | `gov.py` | Reads the government websites |
+| `sharepoint.py` | Spots new files on the FED SharePoint and records new cues |
 | `site/` | The website: the page, its logos, its data files (`data/`) and its database settings (`capabilities.json`) |
 | `.github/workflows/pages.yml` | Publishes `site/` to GitHub Pages whenever it changes |
 | `tasks/daily-collection.md` | Instructions for the scheduled collection |
 | `tasks/weekly-email.md` | Instructions for the weekly email draft |
+
+## SharePoint cues
+
+Each run, `sharepoint.py` checks the FED SharePoint library (synced to the PC by OneDrive) for new files. It reads names only, never contents, and skips Admin and personal folders. If new files show a theme no cue covers, Claude adds up to 2 news searches for it.
+
+- Cues are saved in `sharepoint_cues.json`. It stays on the PC, not in this public repository.
+- Limits: 2 new cues per run, 20 in total.
+- See them: `python sharepoint.py list`. Remove one: `python sharepoint.py remove <id>`.
+- The first run only records the files already there.
 
 ## Try the collector on its own
 

@@ -47,5 +47,6 @@ AREAS (id: scope)
 - states: state-level industrial policy, investment summits, cabinet investment approvals
 - macro: growth, jobs, capex, GDP and manufacturing data
 - furniture, metals, meddevices, defence, renewables: emerging sectors (manufacturing and policy news only)
+- any id in sharepoint_cues.json (in the same folder as this file): extra emerging cues, treated the same way. Use its name as the scope.
 
 Write your result to the output file you were given and reply only with the number of kept entries.

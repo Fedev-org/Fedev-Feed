@@ -4,122 +4,139 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FED Sector Watch</title>
-<meta name="claude:search" content="A clean news feed for a policy team following Indian industry, investment and government policy. Readers see top stories, then a dated list of short story cards, switch topics from a bar at the top, filter to policy changes, investments or official notices, search, and subscribe to a weekly email. White newspaper style with indigo and green accents. Also called a news aggregator, RSS reader or policy monitor.">
+<meta name="description" content="Daily news on Indian industry, investment and policy, curated for the Foundation for Economic Development.">
 <style>
 [hidden]{display:none!important}
-:root{color-scheme:light dark;
---indigo:#133E68;--ming:#009F75;--red:#9F4A54;
---bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#1b1f24,#e8edf2);--mute:light-dark(#646d78,#98a6b4);
---line:light-dark(#e8eaed,#24303d);--soft:light-dark(#f5f7f9,#16212d);--head:light-dark(#133E68,#dbe8f5);
---acc:light-dark(#00875f,#3fcb9f);--pol:light-dark(#9F4A54,#e8939c);--chip:light-dark(#eef2f6,#1c2836)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--indigo:#133E68;--indigo-900:#0B2A48;--indigo-500:#3F6489;--indigo-100:#E3EAF1;--indigo-50:#F2F5F8;
+--ming:#009F75;--ming-700:#007A5A;--ming-100:#DDF2EB;
+--red:#9F4A54;--red-100:#F5E8EA;--orange:#FEB95F;--orange-100:#FFF1DE;
+--silver:#C2C1C2;--ink:#000;--mute:#4A4A4A;--soft:#767676;--line:#E4E6E9;--grey-50:#F7F7F7}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:120px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+html{scroll-padding-top:130px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 button,input{font:inherit}
 :focus-visible{outline:2px solid var(--ming);outline-offset:2px}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-.bar{display:flex;height:4px}.bar i{background:var(--indigo);flex:73}.bar b{background:var(--ming);flex:27;margin-left:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.bar{display:flex;height:6px}.bar i{background:var(--indigo);flex:73}.bar b{background:var(--ming);flex:27;margin-left:2px}
 
 /* header */
-header{position:sticky;top:0;z-index:10;background:var(--bg);box-shadow:0 1px 0 var(--line)}
-.mast{display:flex;align-items:center;gap:14px;padding:12px 0}
-.mast img{height:26px;width:auto;flex:none}
-.logo-d{display:none}
-:root[data-theme=dark] .logo-l{display:none}:root[data-theme=dark] .logo-d{display:block}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo-l{display:none}:root:not([data-theme=light]) .logo-d{display:block}}
-.mast h1{margin:0;font-size:20px;line-height:1;color:var(--head);padding-left:14px;border-left:1px solid var(--line);white-space:nowrap}
-.mast h1,.mast img{flex:none}
-.srch{margin-left:auto;position:relative;flex:0 1 320px}
-@media(max-width:900px){.upd{display:none}.srch{flex:1 1 200px}}
-.srch input{width:100%;height:40px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:0 34px 0 14px;border-radius:20px;font-size:15px}
-.srch input:focus{background:var(--bg);border-color:var(--ming);outline:none}
-.srch kbd{position:absolute;right:12px;top:10px;font:12px Arial;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px}
-.upd{font-size:13px;color:var(--mute);white-space:nowrap}
-.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 12px}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+.mast{display:flex;align-items:center;gap:16px;padding:14px 0 10px}
+.mast img{height:30px;width:auto;flex:none}
+.mast h1{margin:0;font-size:22px;line-height:1;color:var(--indigo);padding-left:16px;border-left:2px solid var(--ming);white-space:nowrap;flex:none}
+.srch{margin-left:auto;position:relative;flex:0 1 340px}
+.srch input{width:100%;height:40px;border:1px solid var(--silver);background:var(--indigo-50);color:var(--ink);padding:0 36px 0 14px;border-radius:2px;font-size:15px}
+.srch input:focus{background:#fff;border-color:var(--ming);outline:none}
+.srch kbd{position:absolute;right:10px;top:9px;font:12px Arial;color:var(--soft);border:1px solid var(--silver);border-radius:2px;padding:1px 6px;background:#fff}
+.upd{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
+.upd:not(:empty)::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ming)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--chip);color:var(--ink);cursor:pointer;font-size:14px;white-space:nowrap}
-.tabs button:hover{background:light-dark(#e2e8ef,#243446)}
-.tabs button[aria-pressed=true]{background:var(--indigo);color:#fff;font-weight:700}
-:root[data-theme=dark] .tabs button[aria-pressed=true]{background:var(--ming);color:#06251b}
+.tabs button{flex:none;padding:10px 12px 9px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);cursor:pointer;font-size:14px;white-space:nowrap}
+.tabs button:hover{color:var(--indigo);border-bottom-color:var(--indigo-100)}
+.tabs button[aria-pressed=true]{color:var(--indigo);font-weight:700;border-bottom-color:var(--ming)}
+
+/* week stats */
+.week{background:var(--indigo-50);border-bottom:1px solid var(--line)}
+.week .wrap{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:12px;align-items:stretch;padding-top:18px;padding-bottom:18px}
+.week h2{margin:0;align-self:center;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--indigo);padding-right:8px}
+.stat{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fff;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:2px;padding:10px 14px;cursor:pointer;color:var(--mute);font-size:13px}
+.stat b{font-size:26px;line-height:1.1;color:var(--indigo)}
+.stat:hover{border-color:var(--silver);border-top-color:var(--c)}
+.stat[aria-pressed=true]{background:var(--indigo);border-color:var(--indigo);border-top-color:var(--c);color:#fff}
+.stat[aria-pressed=true] b{color:#fff}
 
 /* labels */
-.lab{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-bottom:4px}
-.kind{font-weight:700}
-.k-Regulation{color:var(--pol)}.k-Investment{color:var(--acc)}.k-Development{color:var(--mute)}
-.off{font-size:11px;font-weight:700;color:#fff;background:var(--indigo);padding:2px 6px;border-radius:3px;letter-spacing:.02em}
-:root[data-theme=dark] .off{background:#2f6aa8}
-.new{width:8px;height:8px;border-radius:50%;background:var(--ming);display:inline-block}
+.lab{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--soft);margin-bottom:6px}
+.kind{font-size:12px;font-weight:700;padding:2px 7px;border-radius:2px;letter-spacing:.02em}
+.k-Regulation{color:var(--red);background:var(--red-100)}
+.k-Investment{color:var(--ming-700);background:var(--ming-100)}
+.k-Development{color:var(--mute);background:var(--grey-50);box-shadow:inset 0 0 0 1px var(--line)}
+.off{font-size:12px;font-weight:700;color:#fff;background:var(--indigo);padding:2px 7px;border-radius:2px;letter-spacing:.04em}
+.new{width:9px;height:9px;border-radius:50%;background:var(--orange);display:inline-block}
 h2 a,h3 a,.pol a{text-decoration:none}
-h2 a:hover,h3 a:hover,.pol a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-.src{font-size:13px;color:var(--mute);margin-top:8px}
-.src a{color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line)}
-.src a:hover{color:var(--acc);border-color:var(--acc)}
+h2 a:hover,h3 a:hover,.pol a:hover{color:var(--ming-700);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.src{font-size:13px;color:var(--soft);margin-top:8px}
+.src a{color:var(--mute);text-decoration:none;border-bottom:1px solid var(--silver)}
+.src a:hover{color:var(--ming-700);border-color:var(--ming)}
+.why{margin-top:10px;padding:10px 14px;background:var(--ming-100);border-left:3px solid var(--ming);font-size:15px;max-width:68ch}
+.why b{color:var(--ming-700);margin-right:6px}
+
+/* section heads */
+.sech{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--indigo)}
+.sech::after{content:"";flex:1;height:2px;background:var(--ming)}
 
 /* top stories */
-.top{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;padding:24px 0 28px;border-bottom:1px solid var(--line)}
-.lead h2{font-size:30px;line-height:1.18;margin:4px 0 10px;color:var(--head);letter-spacing:-.01em}
-.lead p{margin:0;font-size:17px;color:var(--ink);max-width:60ch}
-.lead .why{margin-top:14px;padding:12px 14px;background:var(--soft);border-left:3px solid var(--ming);font-size:15px}
-.why b{color:var(--acc)}
-.side article{padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--line)}
-.side article:last-child{border:0;margin:0;padding:0}
-.side h3{font-size:17px;line-height:1.3;margin:2px 0 0;color:var(--head)}
+#topwrap{padding:28px 0 8px}
+.top{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px}
+.lead{border:1px solid var(--line);border-top:3px solid var(--indigo);border-radius:2px;padding:20px 22px}
+.lead h2{font-size:28px;line-height:1.2;margin:4px 0 10px;color:var(--indigo)}
+.lead p{margin:0;font-size:17px;max-width:60ch}
+.side{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:2px}
+.side article{padding:14px 18px;border-bottom:1px solid var(--line);border-left:3px solid var(--kc,var(--silver))}
+.side article:last-child{border-bottom:0}
+.side h3{font-size:16px;line-height:1.35;margin:0;color:var(--indigo)}
 
 /* feed */
-.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:44px;padding:24px 0 56px}
-.fhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:4px}
-.fhead h2{font-size:22px;margin:0;color:var(--head)}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{height:32px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;cursor:pointer;font-size:13px}
-.seg button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
-.day{position:sticky;top:var(--hh,104px);z-index:2;background:var(--bg);font-size:13px;font-weight:700;color:var(--mute);margin:18px 0 0;padding:8px 0 6px;border-bottom:1px solid var(--line)}
-.item{padding:16px 0;border-bottom:1px solid var(--line)}
-.item h3{font-size:18px;line-height:1.35;margin:0 0 4px;color:var(--head)}
-.item p{margin:0;font-size:15px;color:var(--ink);max-width:68ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:40px;padding:28px 0 56px}
+.fhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.fhead h2{font-size:24px;margin:0;color:var(--indigo)}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--silver);border-radius:2px;overflow:hidden}
+.seg button{height:34px;padding:0 14px;border:0;border-left:1px solid var(--silver);background:#fff;color:var(--mute);cursor:pointer;font-size:13px}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:var(--indigo-50);color:var(--indigo)}
+.seg button[aria-pressed=true]{background:var(--indigo);color:#fff;font-weight:700}
+.day{position:sticky;top:var(--hh,110px);z-index:2;background:#fff;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--indigo);margin:20px 0 0;padding:10px 0 8px;border-bottom:2px solid var(--indigo-100)}
+.item{padding:16px 0 16px 16px;border-bottom:1px solid var(--line);border-left:3px solid var(--kc,var(--silver));margin-top:-1px}
+.item h3{font-size:18px;line-height:1.35;margin:0 0 4px;color:var(--indigo)}
+.item p{margin:0;font-size:15px;max-width:68ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .item.open p{-webkit-line-clamp:unset}
-.item .why{display:none;margin-top:8px;font-size:15px;max-width:68ch}
+.item .why{display:none}
 .item.open .why{display:block}
-.tog{background:none;border:0;color:var(--acc);cursor:pointer;font-size:13px;padding:0;margin-left:6px}
+.c-Regulation{--kc:var(--red)}.c-Investment{--kc:var(--ming)}.c-off{--kc:var(--indigo)}
+.tog{background:none;border:0;color:var(--ming-700);font-weight:700;cursor:pointer;font-size:13px;padding:0;margin-top:6px}
 .tog:hover{text-decoration:underline}
 .empty{padding:28px 0;color:var(--mute)}
-.btn{height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--ming);color:#fff;font-weight:700;cursor:pointer;font-size:15px}
-.btn:hover{background:#007A5A}
-.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
-.morebtn{display:block;margin:20px auto 0}
+.btn{height:44px;padding:0 22px;border:0;border-radius:2px;background:var(--indigo);color:#fff;font-weight:700;cursor:pointer;font-size:15px}
+.btn:hover{background:var(--indigo-900)}
+.btn.ghost{background:#fff;color:var(--indigo);border:1px solid var(--indigo)}
+.btn.ghost:hover{background:var(--indigo-50)}
+.morebtn{display:block;margin:24px auto 0}
 
 /* sidebar */
-aside .card{border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:22px}
-aside h2{font-size:17px;margin:0 0 6px;color:var(--head)}
+aside .card{border:1px solid var(--line);border-top:3px solid var(--indigo);border-radius:2px;padding:18px;margin-bottom:22px}
+aside .card.polc{border-top-color:var(--red)}
+aside h2{font-size:17px;margin:0 0 8px;color:var(--indigo)}
 .sub p{font-size:14px;color:var(--mute);margin:0 0 12px}
 .sub form{display:flex;flex-direction:column;gap:8px}
-.sub input{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
+.sub input{height:44px;border:1px solid var(--silver);border-radius:2px;background:#fff;color:var(--ink);padding:0 12px;font-size:16px}
 .sub .msg{font-size:13px;color:var(--mute);margin-top:8px}
 .linkbtn{background:none;border:0;color:var(--mute);font-size:13px;cursor:pointer;padding:6px 0 0;text-decoration:underline}
 .pol{list-style:none;padding:0;margin:0}
 .pol li{padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4}
-.pol li:first-child{border:0;padding-top:4px}
-.pol small{display:block;color:var(--mute);margin-top:2px;font-size:12px}
+.pol li:first-child{border:0;padding-top:2px}
+.pol small{display:block;color:var(--soft);margin-top:3px;font-size:12px}
 
 /* about */
-#about{background:var(--soft);padding:40px 0}
-#about h2{font-size:22px;color:var(--head);margin:0 0 6px}
+#about{background:var(--indigo-50);padding:40px 0;border-top:1px solid var(--line)}
+#about h2{font-size:24px;color:var(--indigo);margin:0 0 6px}
 #about>.wrap>p{margin:0 0 22px;max-width:62ch;color:var(--mute)}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.facts div{background:var(--bg);border-radius:10px;padding:16px 18px;font-size:14px}
-.facts b{display:block;font-size:15px;color:var(--head);margin-bottom:4px}
-#about details{margin-top:16px;background:var(--bg);border-radius:10px;padding:14px 18px;font-size:14px}
-#about summary{cursor:pointer;font-weight:700;color:var(--head)}
+.facts div{background:#fff;border:1px solid var(--line);border-top:3px solid var(--ming);border-radius:2px;padding:16px 18px;font-size:14px;color:var(--mute)}
+.facts b{display:block;font-size:15px;color:var(--indigo);margin-bottom:4px}
+#about details{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:2px;padding:14px 18px;font-size:14px}
+#about summary{cursor:pointer;font-weight:700;color:var(--indigo)}
 #about details ul{columns:3 200px;padding-left:18px;margin:10px 0 0}
 #about .note{font-size:13px;color:var(--mute);margin:16px 0 0}
-footer{background:var(--indigo);color:#d5e2ef;font-size:13px}
-footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px}
-footer img{height:22px;width:auto}
+footer{background:var(--indigo);color:#fff;font-size:13px;border-top:4px solid var(--ming)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 24px}
+footer img{height:24px;width:auto}
 
-@media(max-width:940px){.top,.main{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}aside{order:2}}
-@media(max-width:640px){.upd,.srch kbd{display:none}.mast{flex-wrap:wrap}.srch{flex:1 1 100%;margin:0}.lead h2{font-size:24px}.lead p{font-size:16px}html{scroll-padding-top:160px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media(max-width:960px){.top,.main{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}aside{order:2}.upd{display:none}
+ .week .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.week h2{grid-column:1/-1}}
+@media(max-width:640px){.srch kbd{display:none}.mast{flex-wrap:wrap}.srch{flex:1 1 100%;margin:0}.lead h2{font-size:23px}.lead p{font-size:16px}html{scroll-padding-top:170px}.wrap{padding:0 16px}}
 </style>
 </head>
 <body>
@@ -127,8 +144,7 @@ footer img{height:22px;width:auto}
  <div class="bar"><i></i><b></b></div>
  <div class="wrap">
   <div class="mast">
-   <img class="logo-l" src="logo-color.png" alt="FED">
-   <img class="logo-d" src="logo.png" alt="FED">
+   <img src="logo-color.png" alt="FED">
    <h1>Sector Watch</h1>
    <div class="srch"><input type="search" id="q" placeholder="Search stories, companies, states" aria-label="Search"><kbd>/</kbd></div>
    <div class="upd" id="upd"></div>
@@ -137,44 +153,55 @@ footer img{height:22px;width:auto}
  </div>
 </header>
 
+<section class="week" aria-label="This week"><div class="wrap">
+ <h2>Last 7 days</h2>
+ <button class="stat" data-k="" style="--c:var(--indigo)"><b id="sAll">0</b>Stories</button>
+ <button class="stat" data-k="Regulation" style="--c:var(--red)"><b id="sReg">0</b>Policy changes</button>
+ <button class="stat" data-k="Investment" style="--c:var(--ming)"><b id="sInv">0</b>Investments</button>
+ <button class="stat" data-k="official" style="--c:var(--orange)"><b id="sOff">0</b>Official notices</button>
+</div></section>
+
 <div class="wrap">
- <section class="top" id="top" aria-label="Top stories"><div class="empty" id="lead">Loading the latest stories</div><div class="side" id="side"></div></section>
+ <section id="topwrap" aria-label="Top stories">
+  <div class="sech">Top stories</div>
+  <div class="top" id="top"><div class="empty" id="lead">Loading stories</div><div class="side" id="side"></div></div>
+ </section>
  <div class="main">
   <main>
    <div class="fhead"><h2 id="ftitle">Latest</h2>
     <div class="seg" id="seg" role="group" aria-label="Show">
-     <button data-k="" aria-pressed="true">All</button><button data-k="Regulation" aria-pressed="false">Policy changes</button><button data-k="Investment" aria-pressed="false">Investments</button><button data-k="official" aria-pressed="false">Official notices</button>
+     <button data-k="" aria-pressed="true">All</button><button data-k="Regulation" aria-pressed="false">Policy</button><button data-k="Investment" aria-pressed="false">Investment</button><button data-k="official" aria-pressed="false">Official</button>
     </div>
    </div>
    <div id="feed"></div>
   </main>
   <aside>
+   <section class="card polc"><h2>Policy changes this week</h2><ul class="pol" id="pol"></ul></section>
    <section class="card sub" id="subbox">
     <h2>Weekly email</h2>
-    <p>The week's key stories, every Monday.</p>
+    <p>Key stories, every Monday.</p>
     <form id="subform"><input type="email" id="email" autocomplete="email" required placeholder="you@fedev.org" aria-label="Work email"><button class="btn" type="submit" id="subbtn">Subscribe</button></form>
     <button class="linkbtn" id="unsub" hidden>Unsubscribe</button>
     <div class="msg" id="submsg" role="status"></div>
    </section>
-   <section class="card"><h2>Policy changes this week</h2><ul class="pol" id="pol"></ul></section>
   </aside>
  </div>
 </div>
 
 <section id="about"><div class="wrap">
- <h2>About this feed</h2>
- <p>One place for the news that matters to FED's work: new investments, policy and rule changes, and reports across the sectors we follow.</p>
+ <h2>About</h2>
+ <p>Investments, policy changes and official notices across FED's sectors. One feed.</p>
  <div class="facts">
-  <div><b>Where it comes from</b>Hundreds of news searches, plus government websites read directly. Stories marked <span class="off">OFFICIAL</span> come straight from a government site.</div>
-  <div><b>When it updates</b>Before 6 am, at 1 pm and at 7 pm, every day. A green dot marks stories added since your last visit.</div>
-  <div><b>How to read it</b>One story per event, with every outlet that covered it. Select <i>More</i> on a story for why it matters and all sources.</div>
+  <div><b>Sources</b>Hundreds of news searches, plus government sites read directly. <span class="off">OFFICIAL</span> means straight from a government site.</div>
+  <div><b>Updates</b>5 am, 1 pm and 7 pm, daily. <span class="new"></span> marks stories new since your last visit.</div>
+  <div><b>Reading</b>One story per event, every outlet listed. Select <b style="display:inline;font-size:inherit">More</b> for why it matters.</div>
  </div>
  <details><summary>Government sites read directly</summary><ul>
   <li>PIB (every English release)</li><li>DGFT notices and circulars</li><li>BIS Quality Control Orders</li><li>Reserve Bank of India</li><li>DPIIT</li><li>MeitY</li><li>Labour and Employment</li><li>Textiles</li><li>MSME</li><li>Housing and Urban Affairs</li><li>Tourism</li><li>Skill Development</li><li>New and Renewable Energy</li><li>Science and Technology</li><li>Legislative Department</li><li>Economic Affairs</li><li>Heavy Industries</li><li>Youth Affairs and Sports</li><li>MoEFCC</li><li>India Semiconductor Mission</li><li>NITI Aayog</li><li>DGTR</li><li>GST Council</li><li>National Medical Commission</li><li>Invest India</li><li>PRS bill tracker</li>
  </ul></details>
- <p class="note">Summaries are written automatically. Open the original source before citing a story. CBIC, the Gazette and state agencies are covered through news searches. Suggestions are welcome as comments on this page.</p>
+ <p class="note">Summaries are automated. Check the source before citing. CBIC, the Gazette and state agencies come via news searches.</p>
 </div></section>
-<footer><div class="wrap"><img src="logo.png" alt="Foundation for Economic Development"><span>Sector Watch · for the FED team</span></div></footer>
+<footer><div class="wrap"><img src="logo.png" alt="Foundation for Economic Development"><span>Sector Watch · Foundation for Economic Development</span></div></footer>
 
 <script>
 {
@@ -206,6 +233,7 @@ const nm=n=>{n=String(n||'').trim();return /^https?:\/\//.test(n)||/^www\./.test
 const srcs=i=>(i.sources&&i.sources.length?i.sources:[{name:i.source,url:i.url}]).filter(s=>s&&s.name).map(s=>({name:nm(s.name),url:s.url}));
 const topicsOf=i=>[...new Set((i.areas||[]).map(a=>A2T[a]).filter(Boolean))];
 const OFF=/(\.gov\.in|\.nic\.in|rbi\.org\.in|nmc\.org\.in)$/;
+const kc=i=>isOff(i)?'c-off':'c-'+(i.category||'Development');
 const isOff=i=>srcs(i).some(s=>{try{return OFF.test(new URL(s.url).hostname)}catch(e){return false}});
 let lastVisit='';try{lastVisit=localStorage.getItem('fsw-visit')||''}catch(e){}
 const isNew=i=>lastVisit&&(i.added||'')>lastVisit;
@@ -231,30 +259,31 @@ const byKind=i=>!st.kind||(st.kind==='official'?isOff(i):i.category===st.kind);
 
 function render(){
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===st.topic)));
- document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===st.kind)));
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===st.kind)));
  const t=TOPICS.find(x=>x.id===st.topic);
  $('ftitle').textContent=st.q?'Search results':(t?t.name:'Latest');
  if(!loaded)return;
  const p=pool();
- if(!items.length){$('lead').textContent='No stories yet. The next update will fill this page.';$('side').innerHTML='';$('feed').innerHTML='';return}
+ if(!items.length){$('lead').textContent='No stories yet.';$('side').innerHTML='';$('feed').innerHTML='';return}
  // top stories
  const recent=p.filter(i=>(i.published||'')>=daysAgo(2));
  const rank=[...(recent.length>=5?recent:p)].sort((a,b)=>(a.importance||3)-(b.importance||3)||weight(b)-weight(a));
  const lead=rank[0],side=rank.slice(1,5);
- $('top').hidden=!!st.q||!lead;
- if(lead){$('lead').className='lead';$('lead').innerHTML=`${lab(lead,ago(lead.publishedAt))}<h2>${link(lead,esc(lead.title))}</h2>${lead.summary?`<p>${esc(lead.summary)}</p>`:''}${lead.why?`<div class="why"><b>Why it matters</b> · ${esc(lead.why)}</div>`:''}${srcLine(lead,5)}`}
- $('side').innerHTML=side.map(i=>`<article>${lab(i,ago(i.publishedAt))}<h3>${link(i,esc(i.title))}</h3>${srcLine(i,2)}</article>`).join('');
+ $('topwrap').hidden=!!st.q||!lead;
+ const wk=p.filter(i=>(i.published||'')>=daysAgo(6));$('sAll').textContent=wk.length;$('sReg').textContent=wk.filter(i=>i.category==='Regulation').length;$('sInv').textContent=wk.filter(i=>i.category==='Investment').length;$('sOff').textContent=wk.filter(isOff).length;
+ if(lead){$('lead').className='lead';$('lead').innerHTML=`${lab(lead,ago(lead.publishedAt))}<h2>${link(lead,esc(lead.title))}</h2>${lead.summary?`<p>${esc(lead.summary)}</p>`:''}${lead.why?`<div class="why"><b>Why it matters</b>${esc(lead.why)}</div>`:''}${srcLine(lead,5)}`}
+ $('side').innerHTML=side.map(i=>`<article class="${kc(i)}">${lab(i,ago(i.publishedAt))}<h3>${link(i,esc(i.title))}</h3>${srcLine(i,2)}</article>`).join('');
  const shown=new Set(st.q?[]:[lead,...side].filter(Boolean).map(i=>i.id));
  const list=p.filter(i=>!shown.has(i.id)&&byKind(i));
- if(!list.length){$('feed').innerHTML='<p class="empty">Nothing here yet. Try another topic or choose All.</p>'}
+ if(!list.length){$('feed').innerHTML='<p class="empty">Nothing here. Try another topic.</p>'}
  else{let h='',last='';
   list.slice(0,st.limit).forEach(i=>{if(i.published!==last){last=i.published;h+=`<div class="day">${esc(dayLabel(last))}</div>`}
    const extra=i.why||srcs(i).length>2;
-   h+=`<article class="item" data-id="${esc(i.id)}">${lab(i,tm(i))}<h3>${link(i,esc(i.title))}</h3>${i.summary?`<p>${esc(i.summary)}</p>`:''}${i.why?`<div class="why"><b>Why it matters</b> · ${esc(i.why)}</div>`:''}<div class="srcwrap">${srcLine(i,2)}</div>${extra?`<button class="tog" aria-expanded="false">More</button>`:''}</article>`});
+   h+=`<article class="item ${kc(i)}" data-id="${esc(i.id)}">${lab(i,tm(i))}<h3>${link(i,esc(i.title))}</h3>${i.summary?`<p>${esc(i.summary)}</p>`:''}${i.why?`<div class="why"><b>Why it matters</b>${esc(i.why)}</div>`:''}<div class="srcwrap">${srcLine(i,2)}</div>${extra?`<button class="tog" aria-expanded="false">More</button>`:''}</article>`});
   if(list.length>st.limit)h+=`<button class="btn ghost morebtn" id="more">Show more</button>`;
   $('feed').innerHTML=h}
  const pol=items.filter(i=>i.category==='Regulation'&&(i.published||'')>=daysAgo(6)).sort((a,b)=>(a.importance||3)-(b.importance||3)).slice(0,6);
- $('pol').innerHTML=pol.length?pol.map(i=>`<li>${link(i,esc(i.title))}<small>${esc(dayLabel(i.published))}${isOff(i)?' · Official':''}</small></li>`).join(''):'<li><small>None yet this week.</small></li>';
+ $('pol').innerHTML=pol.length?pol.map(i=>`<li>${link(i,esc(i.title))}<small>${esc(dayLabel(i.published))}${isOff(i)?' · Official':''}</small></li>`).join(''):'<li><small>None this week.</small></li>';
 }
 
 document.addEventListener('click',e=>{
@@ -277,11 +306,11 @@ function combine(){const m=new Map();for(const l of [past,recent,live])for(const
 function setRun(t){if(t&&(!lastRun||new Date(t)>new Date(lastRun))){lastRun=t;$('upd').textContent='Updated '+ago(t)}}
 const getJson=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
 const files=Promise.all([getJson('data/latest.json'),getJson('data/first-month.json')]).then(([n,p])=>{recent=n?.items||[];past=p||[];setRun(n?.lastRun);if(recent.length||past.length)combine()});
-const noSub=()=>{$('subform').hidden=true;$('subbox').querySelector('p').textContent='The weekly email is for the FED team. To be added, ask the Sector Watch team.'};
+const noSub=()=>{$('subform').hidden=true;$('subbox').querySelector('p').textContent='For the FED team. Ask the Sector Watch team to join.'};
 
 (async()=>{
- const timer=setTimeout(()=>{if(!loaded)$('lead').textContent='This is taking a while. Check your connection, then reopen the page.'},10000);
- const fail=async()=>{await files;clearTimeout(timer);if(!loaded)$('lead').textContent='The feed could not be loaded. Please reopen the page.'};
+ const timer=setTimeout(()=>{if(!loaded)$('lead').textContent='Still loading. Check your connection.'},10000);
+ const fail=async()=>{await files;clearTimeout(timer);if(!loaded)$('lead').textContent='Could not load the feed. Reload the page.'};
  if(!window.claude?.use)noSub();
  try{db=await window.claude?.use?.('db')}catch(e){}
  if(!db){noSub();fail();return}
@@ -292,13 +321,13 @@ const noSub=()=>{$('subform').hidden=true;$('subbox').querySelector('p').textCon
  try{myId=await user.id();const me=await user.me();if(me?.email&&!$('email').value)$('email').value=me.email;
   if(myId)db.doc('subscribers/'+myId).onSnapshot(s=>{mySub=s.exists?s.data():null;subUI()},()=>{})}catch(e){}
 })();
-function subUI(){const on=!!(mySub&&mySub.active!==false);$('subform').hidden=on;$('unsub').hidden=!on;$('subbox').querySelector('p').textContent=on?'You are subscribed at '+(mySub.email||'your email')+'.':"The week's key stories, every Monday."}
+function subUI(){const on=!!(mySub&&mySub.active!==false);$('subform').hidden=on;$('unsub').hidden=!on;$('subbox').querySelector('p').textContent=on?'Subscribed: '+(mySub.email||'your email'):'Key stories, every Monday.'}
 let busy=false;
 $('subform').addEventListener('submit',async e=>{e.preventDefault();if(busy||!db||!myId)return;const email=$('email').value.trim();
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('submsg').textContent='Enter a valid email address.';return}
  busy=true;$('submsg').textContent='Saving';
- try{await db.doc('subscribers/'+myId).set({email,active:true,since:mySub?.since||new Date().toISOString(),updated:new Date().toISOString()});$('submsg').textContent='Done. Your first email arrives on Monday.'}
- catch(err){$('submsg').textContent='Could not subscribe. Ask the page owner for access.'}busy=false});
+ try{await db.doc('subscribers/'+myId).set({email,active:true,since:mySub?.since||new Date().toISOString(),updated:new Date().toISOString()});$('submsg').textContent='Done. First email on Monday.'}
+ catch(err){$('submsg').textContent='Could not subscribe. Ask the Sector Watch team.'}busy=false});
 $('unsub').addEventListener('click',async()=>{if(busy||!db||!myId)return;busy=true;
  try{await db.doc('subscribers/'+myId).set({email:mySub?.email||'',active:false,since:mySub?.since||'',updated:new Date().toISOString()});$('submsg').textContent='Unsubscribed.'}
  catch(err){$('submsg').textContent='Could not unsubscribe. Try again.'}busy=false});

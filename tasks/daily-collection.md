@@ -1,7 +1,7 @@
 You are updating "FED Sector Watch", a public news website (GitHub Pages, https://fedev-org.github.io/Fedev-Feed/) for staff of FED (Foundation for Economic Development, an Indian economic policy think tank). It must capture EVERY relevant news story and official government notice in FED's areas, however small, citing every major outlet per story. Be efficient: scripts do the fetching; you only judge relevance and write short summaries. Do NOT use WebSearch. Work without asking questions. Never send email or messages. Never edit the page itself (index.html): change only database documents and the one data file named in step 7. Stories are stored in a claude.ai artifact database; readers see them through the website.
 
 FIXED LOCATIONS
-- Folder (call it HOME): <FULL PATH TO YOUR FOLDER>  (collector.py, gov.py, config.json, seen.json, runs\, site\). It is normally this session's working folder. Use absolute paths and ALWAYS wrap them in double quotes (the path contains spaces). Python: "python". Keep only what is needed there.
+- Folder (call it HOME): <FULL PATH TO YOUR FOLDER>  (collector.py, gov.py, sharepoint.py, config.json, sharepoint_cues.json, seen.json, runs\, site\). It is normally this session's working folder. Use absolute paths and ALWAYS wrap them in double quotes (the path contains spaces). Python: "python". Keep only what is needed there.
 - Artifact slug: <YOUR ARTIFACT SLUG>. Load tools with ToolSearch if deferred: "select:mcp__claude-artifacts__db_get,mcp__claude-artifacts__db_query,mcp__claude-artifacts__db_write,mcp__claude-artifacts__db_write_files".
 - Website repository clone (call it REPO): <FULL PATH TO YOUR CLONE OF THE REPOSITORY>  (a git clone of https://github.com/Fedev-org/Fedev-Feed, outside OneDrive).
 - config.json: areas (backend tags: id, name, keywords), topics (reader groups of area ids).
@@ -10,6 +10,12 @@ FIXED LOCATIONS
 - db_get "meta/status" (note version). since = lastRun minus 30 minutes; if missing use now minus 2 days; never more than 7 days back.
 - RUN = "HOME\runs\<YYYYMMDD-HHMM>".
 - db_query "items" where publishedAt >= since minus 5 days, orderBy "-publishedAt", limit 1000, as_file true. These are EXISTING stories (id, version, title, sources).
+
+1b. SHAREPOINT CUES (a few seconds)
+- python "HOME\sharepoint.py" scan --out "RUN\sharepoint.json". It lists files added to the FED SharePoint since the last run (names only, grouped by folder) and the current cues.
+- If newFiles is 0, go to the last bullet. Otherwise read the folder and file names. Add a cue only for a clear sector, product or policy theme the team is now working on that no current cue covers (for example, a new folder of toy cluster notes when no cue covers toys). No cues for states, admin, meetings, people or one-off documents. At most 2.
+- Each cue: id (short, lowercase, letters and hyphens), name (2 to 4 words), keywords (1 to 3 public news searches, such as "toy manufacturing India"). Never put file names, people, clients or internal project names in a cue: what it finds is published.
+- Write "RUN\new_cues.json" as a list ([] if none), then: python "HOME\sharepoint.py" done "RUN\sharepoint.json" "RUN\new_cues.json". It prints what was added or refused.
 
 2. COLLECT (one command, about 5 to 8 minutes; run it in the background and wait if your shell has a shorter timeout)
   python "HOME\collector.py" collect --since <ISO +05:30> --out "RUN\candidates.json"
@@ -42,4 +48,4 @@ FIXED LOCATIONS
 - Publish it: git -C "REPO" pull --rebase --quiet, then copy "HOME\site\data\latest.json" over "REPO\site\data\latest.json", then git -C "REPO" add site/data/latest.json and git -C "REPO" commit -m "Update feed <lastRun>" (skip the rest if there is nothing to commit), then git -C "REPO" push. If the push is rejected, pull --rebase and push once more. GitHub rebuilds the website within a few minutes. Never change, add or delete any other file in REPO.
 
 8. REPORT
-Short summary: window, stories reviewed, government items, kept, new vs updated, whether the website was updated, failures. Delete RUN\chunks and RUN\docs after a successful upload; delete run folders older than 7 days.
+Short summary: window, stories reviewed, government items, kept, new vs updated, whether the website was updated, SharePoint files seen and cues added (id, name, keywords), failures. Delete RUN\chunks and RUN\docs after a successful upload; delete run folders older than 7 days.

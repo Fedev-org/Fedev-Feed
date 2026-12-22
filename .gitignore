@@ -5,3 +5,5 @@ __pycache__/
 .claude/
 .DS_Store
 Thumbs.db
+sharepoint_cues.json
+.sharepoint_state.json*

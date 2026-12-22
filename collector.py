@@ -116,6 +116,11 @@ def load_seen():
 
 def cmd_collect(args):
     cfg = json.load(open(CONFIG, encoding="utf-8"))
+    # cues added by sharepoint.py from new files on the FED SharePoint (kept on this PC only)
+    try:
+        cfg.setdefault("emerging", []).extend(json.load(open(os.path.join(HERE, "sharepoint_cues.json"), encoding="utf-8")))
+    except FileNotFoundError:
+        pass
     since = datetime.fromisoformat(args.since).astimezone(IST)
     now = datetime.now(IST)
     windows = slices(since, now)
