@@ -6,6 +6,7 @@
 <title>FED Sector Watch</title>
 <meta name="claude:search" content="A clean news feed for a policy team following Indian industry, investment and government policy. Readers see top stories, then a dated list of short story cards, switch topics from a bar at the top, filter to policy changes, investments or official notices, search, and subscribe to a weekly email. White newspaper style with indigo and green accents. Also called a news aggregator, RSS reader or policy monitor.">
 <style>
+[hidden]{display:none!important}
 :root{color-scheme:light dark;
 --indigo:#133E68;--ming:#009F75;--red:#9F4A54;
 --bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#1b1f24,#e8edf2);--mute:light-dark(#646d78,#98a6b4);
@@ -268,20 +269,26 @@ addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!==
 addEventListener('claude:export',e=>e.detail.setRows('#feed',pool().filter(byKind).map(i=>({Date:i.published,Type:KIND[i.category]||'',Official:isOff(i)?'Yes':'',Headline:i.title,Summary:i.summary||'','Why it matters':i.why||'',Location:i.geo||'',Amount:i.amount||'',Sources:srcs(i).map(s=>s.name+' '+(s.url||'')).join(' | ')}))));
 render();
 
-// live = stories added by each update (database); past = the first month, kept in one file beside the page
-let live=[],past=[];
+// past = the first month and recent = later updates, both kept in files beside the page so anyone with the link can read them;
+// live = the database, which signed-in colleagues also get as it changes
+let live=[],recent=[],past=[],lastRun='';
 const when=i=>(i.published||'')+(i.publishedAt||'');
-function combine(){const have=new Set(live.map(i=>i.id));items=[...live,...past.filter(i=>!have.has(i.id))].sort((a,b)=>when(b).localeCompare(when(a)));render()}
-fetch('data/first-month.json').then(r=>r.ok?r.json():[]).then(d=>{past=d;if(loaded)combine()}).catch(()=>{});
+function combine(){const m=new Map();for(const l of [past,recent,live])for(const i of l)m.set(i.id,i);items=[...m.values()].sort((a,b)=>when(b).localeCompare(when(a)));loaded=true;render()}
+function setRun(t){if(t&&(!lastRun||new Date(t)>new Date(lastRun))){lastRun=t;$('upd').textContent='Updated '+ago(t)}}
+const getJson=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
+const files=Promise.all([getJson('data/latest.json'),getJson('data/first-month.json')]).then(([n,p])=>{recent=n?.items||[];past=p||[];setRun(n?.lastRun);if(recent.length||past.length)combine()});
+const noSub=()=>{$('subform').hidden=true;$('subbox').querySelector('p').textContent='The weekly email is for the FED team. Sign in to Claude to subscribe.'};
 
 (async()=>{
  const timer=setTimeout(()=>{if(!loaded)$('lead').textContent='This is taking a while. Check your connection, then reopen the page.'},10000);
- db=await window.claude?.use?.('db');
- if(!db){clearTimeout(timer);$('lead').textContent='Sign in to Claude to read the feed.';return}
- db.collection('items').orderBy('publishedAt','desc').limit(3000).onSnapshot(s=>{clearTimeout(timer);loaded=true;live=s.docs.map(d=>({id:d.id,...d.data()}));combine()},()=>{clearTimeout(timer);$('lead').textContent='The feed could not be loaded.'});
- db.doc('meta/status').onSnapshot(s=>{if(s.exists){const m=s.data();$('upd').textContent=m.lastRun?'Updated '+ago(m.lastRun):''}},()=>{});
+ const fail=async()=>{await files;clearTimeout(timer);if(!loaded)$('lead').textContent='The feed could not be loaded. Please reopen the page.'};
+ if(!window.claude?.use)noSub();
+ try{db=await window.claude?.use?.('db')}catch(e){}
+ if(!db){noSub();fail();return}
+ db.collection('items').orderBy('publishedAt','desc').limit(3000).onSnapshot(s=>{clearTimeout(timer);live=s.docs.map(d=>({id:d.id,...d.data()}));combine()},fail);
+ db.doc('meta/status').onSnapshot(s=>{if(s.exists){const m=s.data();setRun(m.lastRun)}},()=>{});
  const user=await window.claude?.use?.('user');
- if(!user){$('subform').hidden=true;$('subbox').querySelector('p').textContent='Sign in to Claude to subscribe.';return}
+ if(!user){noSub();return}
  try{myId=await user.id();const me=await user.me();if(me?.email&&!$('email').value)$('email').value=me.email;
   if(myId)db.doc('subscribers/'+myId).onSnapshot(s=>{mySub=s.exists?s.data():null;subUI()},()=>{})}catch(e){}
 })();

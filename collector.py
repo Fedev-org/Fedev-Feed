@@ -13,6 +13,8 @@ Commands
   python collector.py build candidates.json decisions.json --out stories.json
       decisions.json: [{"cids":[..], "category":..., "areas":[..], "importance":1-3}, ...]
       output: stories with ranked sources (publisher URLs resolved) and document ids
+  python collector.py sitefile dump1.txt [dump2.txt ...] --last-run <ISO>   # add saved database items to site/data/latest.json
+      This file is what people who are not signed in to Claude see.
 
 Standard library only.
 """
@@ -347,6 +349,33 @@ def cmd_docs(args):
         n += 1
     print(json.dumps({"docs": n, "outdir": args.outdir}))
 
+PUBLIC_FIELDS = ("title", "summary", "why", "category", "areas", "topics", "importance", "published", "publishedAt",
+                 "sources", "url", "source", "geo", "amount", "entities", "added")
+
+def cmd_sitefile(args):
+    """Merge database dumps (one JSON object per line: id, data) into the file the page reads for signed-out visitors."""
+    try:
+        have = {i["id"]: i for i in json.load(open(args.out, encoding="utf-8"))["items"]}
+    except FileNotFoundError:
+        have = {}
+    before = len(have)
+    for path in args.files:
+        for line in open(path, encoding="utf-8"):
+            if not line.lstrip().startswith("{"):
+                continue
+            row = json.loads(line)
+            d = row.get("data")
+            if row.get("id") and isinstance(d, dict) and d.get("title") and d.get("sources"):
+                have[row["id"]] = dict({"id": row["id"]}, **{k: d[k] for k in PUBLIC_FIELDS if d.get(k)})
+    cut = (datetime.now(IST) - timedelta(days=args.days)).strftime("%Y-%m-%d")
+    items = sorted((i for i in have.values() if i.get("published", "") >= cut), key=lambda i: i.get("publishedAt", ""), reverse=True)
+    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    tmp = args.out + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({"lastRun": args.last_run, "items": items}, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, args.out)
+    print(json.dumps({"before": before, "now": len(items), "bytes": os.path.getsize(args.out)}))
+
 def cmd_ids(args):
     urls = json.load(open(args.file, encoding="utf-8"))
     print(json.dumps({u: hashlib.sha1(u.encode()).hexdigest()[:16] for u in urls}, indent=1))
@@ -360,5 +389,6 @@ if __name__ == "__main__":
     g = sp.add_parser("docs"); g.add_argument("stories"); g.add_argument("writeups"); g.add_argument("--outdir", required=True)
     e = sp.add_parser("headlines"); e.add_argument("file"); e.add_argument("--outdir", required=True); e.add_argument("--chunk", type=int, default=350)
     f = sp.add_parser("build"); f.add_argument("file"); f.add_argument("decisions"); f.add_argument("--out", required=True); f.add_argument("--max-sources", type=int, default=8); f.add_argument("--resolve-budget", type=int, default=400)
+    h = sp.add_parser("sitefile"); h.add_argument("files", nargs="+"); h.add_argument("--last-run", required=True); h.add_argument("--out", default=os.path.join(HERE, "site", "data", "latest.json")); h.add_argument("--days", type=int, default=120)
     args = p.parse_args()
-    {"collect": cmd_collect, "mark": cmd_mark, "resolve": cmd_resolve, "ids": cmd_ids, "headlines": cmd_headlines, "build": cmd_build, "docs": cmd_docs}[args.cmd](args)
+    {"collect": cmd_collect, "mark": cmd_mark, "resolve": cmd_resolve, "ids": cmd_ids, "headlines": cmd_headlines, "build": cmd_build, "docs": cmd_docs, "sitefile": cmd_sitefile}[args.cmd](args)

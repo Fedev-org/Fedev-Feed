@@ -13,7 +13,7 @@ One shared feed is enough for most teams. Set up your own copy only if you want 
 1. **Collect.** `collector.py` runs about 370 Google News searches, and `gov.py` reads government sites directly (PIB, DGFT, BIS, RBI, several ministries, NITI Aayog and others). This step is plain Python and does not use Claude.
 2. **Sort.** Claude reads the headlines and keeps the relevant ones, following `triage_rules.md`.
 3. **Summarise.** Claude writes a short summary and a "Why it matters" line.
-4. **Publish.** The stories go into the page's database, and the page shows them.
+4. **Publish.** The stories go into the page's database. A copy is saved beside the page as `data/latest.json`, so people who are not signed in to Claude can read them too.
 5. **Email.** Every Monday, a digest is saved as an Outlook draft for someone to check and send.
 
 ## What is in here
@@ -56,7 +56,7 @@ You need the Claude desktop app with artifacts and scheduled tasks. The weekly e
 ## Good to know
 
 - Scheduled tasks run only while the computer is awake and the Claude app is open. A missed run catches up later, going back up to 7 days.
-- `seen.json` and `runs/` are created on your computer as it works. They are deliberately kept out of this repository. Deleting `seen.json` makes the collector forget which stories it has already handled.
+- `seen.json`, `runs/` and `site/data/` are created on your computer as it works. They are deliberately kept out of this repository. Deleting `seen.json` makes the collector forget which stories it has already handled.
 - The feed cannot catch everything. CBIC, the Gazette of India and the state investment agencies cannot be read directly, so they are covered only through news searches. Paywalled and regional-language coverage is thin.
 - Many story links open through Google News.
 - Google's terms describe its news feeds as being for personal, non-commercial use. Check that your use is acceptable before sharing more widely.
