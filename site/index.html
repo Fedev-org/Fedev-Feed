@@ -277,7 +277,7 @@ function combine(){const m=new Map();for(const l of [past,recent,live])for(const
 function setRun(t){if(t&&(!lastRun||new Date(t)>new Date(lastRun))){lastRun=t;$('upd').textContent='Updated '+ago(t)}}
 const getJson=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
 const files=Promise.all([getJson('data/latest.json'),getJson('data/first-month.json')]).then(([n,p])=>{recent=n?.items||[];past=p||[];setRun(n?.lastRun);if(recent.length||past.length)combine()});
-const noSub=()=>{$('subform').hidden=true;$('subbox').querySelector('p').textContent='The weekly email is for the FED team. Sign in to Claude to subscribe.'};
+const noSub=()=>{$('subform').hidden=true;$('subbox').querySelector('p').textContent='The weekly email is for the FED team. To be added, ask the Sector Watch team.'};
 
 (async()=>{
  const timer=setTimeout(()=>{if(!loaded)$('lead').textContent='This is taking a while. Check your connection, then reopen the page.'},10000);

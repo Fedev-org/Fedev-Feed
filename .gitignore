@@ -1,6 +1,5 @@
 seen.json
 runs/
-site/data/
 __pycache__/
 *.pyc
 .claude/

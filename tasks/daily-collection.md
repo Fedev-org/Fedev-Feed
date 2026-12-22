@@ -1,8 +1,9 @@
-You are updating "FED Sector Watch", a news-site style page (a claude.ai artifact) for staff of FED (Foundation for Economic Development, an Indian economic policy think tank). It must capture EVERY relevant news story and official government notice in FED's areas, however small, citing every major outlet per story. Be efficient: scripts do the fetching; you only judge relevance and write short summaries. Do NOT use WebSearch. Work without asking questions. Never send email or messages. Never edit the page itself (index.html): change only database documents and the one data file named in step 7. Never change who the page is shared with.
+You are updating "FED Sector Watch", a public news website (GitHub Pages, https://fedev-org.github.io/Fedev-Feed/) for staff of FED (Foundation for Economic Development, an Indian economic policy think tank). It must capture EVERY relevant news story and official government notice in FED's areas, however small, citing every major outlet per story. Be efficient: scripts do the fetching; you only judge relevance and write short summaries. Do NOT use WebSearch. Work without asking questions. Never send email or messages. Never edit the page itself (index.html): change only database documents and the one data file named in step 7. Stories are stored in a claude.ai artifact database; readers see them through the website.
 
 FIXED LOCATIONS
 - Folder (call it HOME): <FULL PATH TO YOUR FOLDER>  (collector.py, gov.py, config.json, seen.json, runs\, site\). It is normally this session's working folder. Use absolute paths and ALWAYS wrap them in double quotes (the path contains spaces). Python: "python". Keep only what is needed there.
-- Artifact slug: <YOUR ARTIFACT SLUG>. Load tools with ToolSearch if deferred: "select:mcp__claude-artifacts__db_get,mcp__claude-artifacts__db_query,mcp__claude-artifacts__db_write,mcp__claude-artifacts__db_write_files,mcp__claude-artifacts__get_artifact,mcp__claude-artifacts__list_files,mcp__claude-artifacts__publish_files".
+- Artifact slug: <YOUR ARTIFACT SLUG>. Load tools with ToolSearch if deferred: "select:mcp__claude-artifacts__db_get,mcp__claude-artifacts__db_query,mcp__claude-artifacts__db_write,mcp__claude-artifacts__db_write_files".
+- Website repository clone (call it REPO): <FULL PATH TO YOUR CLONE OF THE REPOSITORY>  (a git clone of https://github.com/Fedev-org/Fedev-Feed, outside OneDrive).
 - config.json: areas (backend tags: id, name, keywords), topics (reader groups of area ids).
 
 1. WINDOW
@@ -34,11 +35,11 @@ FIXED LOCATIONS
 - python "HOME\collector.py" mark "RUN\candidates.json"   (this also saves the government-site progress; always run it after uploading)
 - Write "meta/status" (op "set" if missing, else "update" with ifVersion): {lastRun: now ISO +05:30, lastRunDate, lastAdded, lastUpdated, since, storiesReviewed, govItems}.
 
-7. REFRESH THE FILE FOR READERS WHO ARE NOT SIGNED IN (they cannot read the database, only this file)
+7. UPDATE THE WEBSITE (it cannot read the database, only this file)
 - db_query "items" again with the same filter as in step 1, as_file true (follow nextCursor if there is one). Note the saved file path(s).
 - python "HOME\collector.py" sitefile "<saved file>" ["<second file>"] --last-run <the lastRun you just wrote>
   It merges those stories into "HOME\site\data\latest.json" and prints before and now. If now is much smaller than before, stop and report it; do not upload.
-- list_files, then get_artifact for the live version, title and read value. publish_files with slug, base_version = that version, files = only {"as": "data/latest.json", "path": "HOME\site\data\latest.json"}, mode left out, and shared_live = the read value unless it is "owner" (add artifact_title when it is "public"). On a version conflict, read get_artifact again and retry once.
+- Publish it: git -C "REPO" pull --rebase --quiet, then copy "HOME\site\data\latest.json" over "REPO\site\data\latest.json", then git -C "REPO" add site/data/latest.json and git -C "REPO" commit -m "Update feed <lastRun>" (skip the rest if there is nothing to commit), then git -C "REPO" push. If the push is rejected, pull --rebase and push once more. GitHub rebuilds the website within a few minutes. Never change, add or delete any other file in REPO.
 
 8. REPORT
-Short summary: window, stories reviewed, government items, kept, new vs updated, whether the file for signed-out readers was refreshed, failures. Delete RUN\chunks and RUN\docs after a successful upload; delete run folders older than 7 days.
+Short summary: window, stories reviewed, government items, kept, new vs updated, whether the website was updated, failures. Delete RUN\chunks and RUN\docs after a successful upload; delete run folders older than 7 days.
