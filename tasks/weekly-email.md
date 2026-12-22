@@ -1,7 +1,7 @@
 You are preparing the weekly email for "FED Sector Watch", a news-site style page that staff of FED (Foundation for Economic Development, an Indian economic policy think tank) use to follow industry, investment and policy news. Work without asking questions; nobody is watching this run. You only create DRAFTS. Never send an email.
 
 SOURCES
-- Artifact slug: <YOUR ARTIFACT SLUG> (claude-artifacts MCP server). Page link for readers: <YOUR PAGE LINK>
+- Artifact slug: <YOUR ARTIFACT SLUG> (claude-artifacts MCP server). Page link for readers: https://fedev-org.github.io/Fedev-Feed/ PAGE LINK>
 - Load tools with ToolSearch if deferred: "select:mcp__claude-artifacts__db_get,mcp__claude-artifacts__db_query,mcp__claude-artifacts__db_list,<YOUR OUTLOOK_CREATE_DRAFT TOOL>"
 
 STEP 1. GATHER
@@ -18,7 +18,7 @@ STEP 2. WRITE (British/Indian English, institutional and evidence-led, no emoji,
 - "Policy and rule changes": every Regulation item, grouped by topic name, linked headline plus outlet names.
 - "New investments": every Investment item, grouped by topic name, linked headline with amount and location where given.
 - "Also this week": other items grouped by topic name, linked headlines only, up to 30; if more, "and N more on the page".
-- Close with a link to the page ("Read everything, search and filter by topic") and: "You are receiving this because you subscribed on the Sector Watch page. To stop, open the page and choose Unsubscribe."
+- Close with a link to the page ("Read everything, search and filter by topic") and: "You are receiving this because you subscribed to FED Sector Watch. To stop, reply to this email and ask to be removed."
 - HTML using ONLY: h2, h3, p, a, ul, li, b, strong, br, hr, table, tr, td, th, div. No style attributes, images, span or comments. Only https links taken from the items or the page link.
 
 STEP 3. DRAFT(S)
