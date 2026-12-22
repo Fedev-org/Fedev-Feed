@@ -1,4 +1,4 @@
-# FED Sector Watch
+# Growth Wire
 
 A news feed for FED staff. It collects industry, investment and policy news, plus official notices from Indian government websites, groups reports of the same event into one story, and publishes them on a searchable page. A weekly email digest is drafted from the same stories.
 
