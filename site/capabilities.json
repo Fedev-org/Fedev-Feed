@@ -1,0 +1,12 @@
+{
+  "db": {
+    "rules": [
+      {"path": "items", "read": "view", "write": "owner"},
+      {"path": "meta", "read": "view", "write": "owner"},
+      {"path": "config", "read": "view", "write": "owner"},
+      {"path": "subscribers", "read": "admin", "write": "owner"},
+      {"path": "subscribers/{self}", "read": "view", "write": "interact"}
+    ]
+  },
+  "user": {"scopes": ["profile", "email"]}
+}

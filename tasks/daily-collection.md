@@ -1,0 +1,38 @@
+You are updating "FED Sector Watch", a news-site style page (a claude.ai artifact) for staff of FED (Foundation for Economic Development, an Indian economic policy think tank). It must capture EVERY relevant news story and official government notice in FED's areas, however small, citing every major outlet per story. Be efficient: scripts do the fetching; you only judge relevance and write short summaries. Do NOT use WebSearch. Work without asking questions. Never send email or messages. Never edit the page itself, only database documents.
+
+FIXED LOCATIONS
+- Folder (call it HOME): <FULL PATH TO YOUR FOLDER>  (collector.py, gov.py, config.json, seen.json, runs\). It is normally this session's working folder. Use absolute paths and ALWAYS wrap them in double quotes (the path contains spaces). Python: "python". Keep only what is needed there.
+- Artifact slug: <YOUR ARTIFACT SLUG>. Load tools with ToolSearch if deferred: "select:mcp__claude-artifacts__db_get,mcp__claude-artifacts__db_query,mcp__claude-artifacts__db_write,mcp__claude-artifacts__db_write_files".
+- config.json: areas (backend tags: id, name, keywords), topics (reader groups of area ids).
+
+1. WINDOW
+- db_get "meta/status" (note version). since = lastRun minus 30 minutes; if missing use now minus 2 days; never more than 7 days back.
+- RUN = "HOME\runs\<YYYYMMDD-HHMM>".
+- db_query "items" where publishedAt >= since minus 5 days, orderBy "-publishedAt", limit 1000, as_file true. These are EXISTING stories (id, version, title, sources).
+
+2. COLLECT (one command, about 5 to 8 minutes; run it in the background and wait if your shell has a shorter timeout)
+  python "HOME\collector.py" collect --since <ISO +05:30> --out "RUN\candidates.json"
+  It runs about 370 Google News searches and reads government sites directly (every new PIB release, DGFT notices, BIS QCOs, RBI, DPIIT, MeitY, Labour, Textiles, MSME, MoHUA, Tourism, NITI, DGTR, GST Council, PRS and others), drops obvious noise, and groups articles about the same event into stories with all their outlets. Items from government sites have search_areas "gov".
+  Then: python "HOME\collector.py" headlines "RUN\candidates.json" --outdir "RUN\chunks" --chunk 500
+
+3. TRIAGE (recall first)
+- Rules and the area list are in "HOME\triage_rules.md". If there are 600 stories or fewer, triage them yourself. Otherwise give each chunk file to a general-purpose subagent (model "haiku", up to 6 in parallel) with the rules file path, the chunk path and an output path "RUN\decisions_<chunk>.json".
+- Merge entries across chunks that are the same event. Compare with EXISTING titles: the same event as an existing story becomes an update {id, version, cids} instead of a new story.
+- Write "RUN\decisions.json" (new stories only).
+
+4. BUILD
+  python "HOME\collector.py" build "RUN\candidates.json" "RUN\decisions.json" --out "RUN\stories.json" --max-sources 8 --resolve-budget 150
+
+5. WRITE-UPS (no web searches: use the headlines and official_text in stories.json)
+- Write "RUN\writeups.json" as {"<id>": {"title", "summary", "why", "geo", "amount", "entities"}} for every story. For more than 80 stories, split across subagents (up to 6, default model) in batches of about 40, each writing its own file, then merge.
+  title: clear neutral headline, sentence case, under 120 characters. summary: 1 to 2 factual sentences from the headlines and official text only. why: one specific sentence on why it matters for FED's work (labour-intensive jobs, input costs and tariffs, export competitiveness, ease of doing business, state investment), or "" for routine items. geo, amount ("Rs 1,200 crore" as reported), entities. Never invent facts, figures or URLs. Set "drop": true for anything that turns out irrelevant.
+- python "HOME\collector.py" docs "RUN\stories.json" "RUN\writeups.json" --outdir "RUN\docs"
+
+6. UPLOAD
+- New stories: db_write_files with op "set", path "items/<file name without .json>", file_path each file in RUN\docs, up to 50 files per call, one call at a time, 2 seconds apart. If attaching files is refused, use db_write with the same documents inline, 40 ops per call.
+- Updates: for each {id, version, cids}, db_write op "update" with ifVersion, setting sources = existing sources plus the new outlets from candidates.json (name and link, de-duplicated, max 12) and importance 1 if it now has 5+ outlets.
+- python "HOME\collector.py" mark "RUN\candidates.json"   (this also saves the government-site progress; always run it after uploading)
+- Write "meta/status" (op "set" if missing, else "update" with ifVersion): {lastRun: now ISO +05:30, lastRunDate, lastAdded, lastUpdated, since, storiesReviewed, govItems}.
+
+7. REPORT
+Short summary: window, stories reviewed, government items, kept, new vs updated, failures. Delete RUN\chunks and RUN\docs after a successful upload; delete run folders older than 7 days.

@@ -1,0 +1,712 @@
+{
+ "version": 2,
+ "categories": [
+  "Investment",
+  "Regulation",
+  "Development"
+ ],
+ "officialSources": [
+  "pib.gov.in (Press Information Bureau, all ministries)",
+  "egazette.gov.in (Gazette of India notifications)",
+  "dgft.gov.in (notifications, public notices, trade notices)",
+  "cbic.gov.in (customs and GST notifications)",
+  "meity.gov.in and ism.gov.in",
+  "labour.gov.in (Ministry of Labour and Employment)",
+  "dpiit.gov.in (incl. Press Notes, FDI factsheets)",
+  "bis.gov.in (Quality Control Orders)",
+  "niti.gov.in (reports)",
+  "texmin.nic.in, msme.gov.in, mohua.gov.in, moef.gov.in / parivesh.nic.in, yas.gov.in, heavyindustries.gov.in",
+  "sezindia.nic.in (SEZ Board of Approval minutes)",
+  "State investment promotion agencies: Invest UP, Guidance Tamil Nadu, Invest Karnataka, AP EDB, Telangana Industries, Invest Odisha, MAITRI/MIDC, Invest Punjab, MPIDC, Invest Rajasthan"
+ ],
+ "newsSources": [
+  "Economic Times",
+  "Business Standard",
+  "Mint",
+  "The Hindu BusinessLine",
+  "Financial Express",
+  "Moneycontrol",
+  "The Hindu",
+  "Indian Express",
+  "Reuters",
+  "ETManufacturing",
+  "ETTelecom",
+  "ElectronicsB2B",
+  "Fibre2Fashion",
+  "Apparel Resources"
+ ],
+ "areas": [
+  {
+   "id": "electronics",
+   "name": "Electronics manufacturing",
+   "type": "Sector",
+   "depth": "Major",
+   "keywords": [
+    "ECMS approval",
+    "PLI electronics",
+    "SCOMET notification",
+    "ISM 2.0",
+    "electronics component duty",
+    "MeitY notification",
+    "semiconductor unit approved",
+    "electronics plant investment crore",
+    "data centre investment India",
+    "component manufacturing MoU",
+    "AI server manufacturing India",
+    "laptop manufacturing India"
+   ],
+   "watch": [
+    "MeitY",
+    "ISM",
+    "Union Cabinet",
+    "TN Guidance",
+    "Invest UP/YEIDA",
+    "AP EDB",
+    "Odisha",
+    "MIDC",
+    "Foxconn",
+    "Apple suppliers",
+    "Samsung",
+    "Tata Electronics",
+    "Dixon",
+    "Micron",
+    "CG Power",
+    "Kaynes",
+    "HCL-Foxconn",
+    "Amber",
+    "Salcomp",
+    "ICEA"
+   ]
+  },
+  {
+   "id": "labour",
+   "name": "Labour regulation and minimum wages",
+   "type": "Cross-cutting",
+   "depth": "Major",
+   "keywords": [
+    "minimum wage notification",
+    "Labour Codes rules",
+    "overtime limit factories",
+    "layoff threshold",
+    "contract labour amendment",
+    "standing orders",
+    "factory investment jobs created",
+    "labour-intensive plant MoU"
+   ],
+   "watch": [
+    "Ministry of Labour and Employment",
+    "state labour departments",
+    "Foxconn",
+    "Shahi",
+    "garment and footwear exporters"
+   ]
+  },
+  {
+   "id": "trade",
+   "name": "Trade and tariff policy",
+   "type": "Cross-cutting",
+   "depth": "Major",
+   "keywords": [
+    "customs duty rationalisation",
+    "basic customs duty cut",
+    "inverted duty",
+    "India US trade deal",
+    "India UK FTA",
+    "India EU FTA",
+    "anti-dumping duty",
+    "RoDTEP",
+    "duty drawback",
+    "China plus one investment India",
+    "FTA investment commitment"
+   ],
+   "watch": [
+    "DEA",
+    "CBIC",
+    "DGFT",
+    "Department of Commerce",
+    "DGTR"
+   ]
+  },
+  {
+   "id": "textiles",
+   "name": "Textiles and apparel",
+   "type": "Sector",
+   "depth": "Major",
+   "keywords": [
+    "apparel exports India",
+    "PM MITRA park investment",
+    "MMF QCO",
+    "textile PLI",
+    "garment factory investment",
+    "textile MoU crore",
+    "Tiruppur exports"
+   ],
+   "watch": [
+    "Ministry of Textiles",
+    "AEPC",
+    "CITI",
+    "Shahi",
+    "Arvind",
+    "Welspun",
+    "Gokaldas",
+    "Pearl Global",
+    "KPR Mill",
+    "Trident"
+   ]
+  },
+  {
+   "id": "housing",
+   "name": "Worker housing",
+   "type": "Cross-cutting",
+   "depth": "Major",
+   "keywords": [
+    "industrial worker housing",
+    "worker dormitory",
+    "dormitory industrial zone",
+    "working women hostel",
+    "rental housing industrial workers",
+    "SIPCOT housing"
+   ],
+   "watch": [
+    "MoHUA",
+    "NITI Aayog",
+    "SIPCOT",
+    "YEIDA",
+    "NICDC",
+    "Foxconn hostel",
+    "Tata Electronics hostel"
+   ]
+  },
+  {
+   "id": "clusters",
+   "name": "Industrial clusters, SEZs and special zones",
+   "type": "Cross-cutting",
+   "depth": "Major",
+   "keywords": [
+    "SEZ Act amendment",
+    "SEZ Board of Approval",
+    "industrial park scheme",
+    "plug and play industrial park",
+    "industrial smart city investment",
+    "anchor investor industrial park",
+    "EMC 3.0"
+   ],
+   "watch": [
+    "Department of Commerce SEZ",
+    "NICDC",
+    "DPIIT",
+    "state industrial development corporations",
+    "Dholera",
+    "UP NIRMAN"
+   ]
+  },
+  {
+   "id": "dereg",
+   "name": "Deregulation, decriminalisation and EoDB",
+   "type": "Cross-cutting",
+   "depth": "Major",
+   "keywords": [
+    "deregulation task force",
+    "Jan Vishwas Bill",
+    "decriminalisation business laws",
+    "BRAP ranking",
+    "single window clearance",
+    "compliance burden reduction",
+    "investor summit MoU",
+    "MoU grounded"
+   ],
+   "watch": [
+    "Cabinet Secretariat",
+    "NITI HLC non-financial regulatory reforms",
+    "DPIIT",
+    "state EoDB cells"
+   ]
+  },
+  {
+   "id": "sports",
+   "name": "Sports goods and equipment",
+   "type": "Sector",
+   "depth": "Major",
+   "keywords": [
+    "sports goods manufacturing scheme",
+    "Khelo India sports goods",
+    "Jalandhar sports industry",
+    "Meerut sports goods",
+    "SGEPC",
+    "sports equipment exports India"
+   ],
+   "watch": [
+    "MYAS",
+    "NITI Aayog",
+    "SG",
+    "SS",
+    "Nivia",
+    "Stag",
+    "Cosco",
+    "Decathlon"
+   ]
+  },
+  {
+   "id": "capgoods",
+   "name": "Capital goods, machinery, hand and power tools",
+   "type": "Sector",
+   "depth": "Major",
+   "keywords": [
+    "capital goods scheme",
+    "power tools QCO",
+    "hand tools exports",
+    "construction equipment exports",
+    "machine tools India",
+    "tools manufacturing plant India",
+    "machinery plant investment"
+   ],
+   "watch": [
+    "Ministry of Heavy Industries",
+    "Bosch",
+    "Stanley Black & Decker",
+    "Makita",
+    "JCB",
+    "L&T",
+    "Tata Hitachi",
+    "BEML",
+    "Kirloskar",
+    "Forbes Marshall"
+   ]
+  },
+  {
+   "id": "msme",
+   "name": "MSME exports",
+   "type": "Cross-cutting",
+   "depth": "Major",
+   "keywords": [
+    "MSME exports",
+    "e-commerce export hub",
+    "export credit MSME",
+    "export promotion mission",
+    "SIDBI fund MSME",
+    "MSME definition"
+   ],
+   "watch": [
+    "Ministry of MSME",
+    "DGFT",
+    "ECGC",
+    "RBI",
+    "SIDBI",
+    "Amazon Global Selling",
+    "Flipkart"
+   ]
+  },
+  {
+   "id": "qco",
+   "name": "Quality Control Orders and standards",
+   "type": "Cross-cutting",
+   "depth": "Major",
+   "keywords": [
+    "quality control order notified",
+    "QCO withdrawn",
+    "QCO deferred",
+    "BIS certification mandatory",
+    "QCO supply shortage"
+   ],
+   "watch": [
+    "BIS",
+    "DPIIT",
+    "line ministries"
+   ]
+  },
+  {
+   "id": "urban",
+   "name": "Urban regulation, bye-laws and cities",
+   "type": "Cross-cutting",
+   "depth": "Major",
+   "keywords": [
+    "building bye-laws amendment",
+    "FAR premium",
+    "purchasable FAR",
+    "MPD 2047",
+    "fire NOC rules",
+    "TOD policy",
+    "municipal devolution"
+   ],
+   "watch": [
+    "MoHUA",
+    "state urban development departments",
+    "DDA",
+    "NMA",
+    "ASI"
+   ]
+  },
+  {
+   "id": "indpolicy",
+   "name": "Industrial policy and incentives",
+   "type": "Cross-cutting",
+   "depth": "Moderate",
+   "keywords": [
+    "PLI disbursement",
+    "PLI investment committed",
+    "ELI scheme",
+    "PLI beneficiaries approved",
+    "state incentive package plant",
+    "industrial policy state"
+   ],
+   "watch": [
+    "DPIIT",
+    "NITI Aayog",
+    "line ministries"
+   ]
+  },
+  {
+   "id": "footwear",
+   "name": "Footwear and leather",
+   "type": "Sector",
+   "depth": "Moderate",
+   "keywords": [
+    "footwear QCO",
+    "non-leather footwear scheme",
+    "footwear plant investment",
+    "footwear MoU",
+    "leather exports India"
+   ],
+   "watch": [
+    "DPIIT",
+    "Council for Leather Exports",
+    "Hong Fu",
+    "Pou Chen",
+    "Feng Tay",
+    "Shoetown",
+    "Bata",
+    "Relaxo",
+    "Campus"
+   ]
+  },
+  {
+   "id": "gems",
+   "name": "Gems and jewellery",
+   "type": "Sector",
+   "depth": "Moderate",
+   "keywords": [
+    "gold import duty",
+    "GJEPC exports",
+    "jewellery park",
+    "diamond bourse",
+    "lab-grown diamonds India"
+   ],
+   "watch": [
+    "GJEPC",
+    "DGFT",
+    "SEEPZ",
+    "Surat Diamond Bourse",
+    "Titan",
+    "Kalyan",
+    "Malabar"
+   ]
+  },
+  {
+   "id": "fdi",
+   "name": "FDI and investment promotion",
+   "type": "Cross-cutting",
+   "depth": "Moderate",
+   "keywords": [
+    "FDI inflows India quarter",
+    "net FDI",
+    "Press Note 3",
+    "Chinese JV approved India",
+    "Invest India",
+    "anchor investor India plant"
+   ],
+   "watch": [
+    "DPIIT",
+    "Invest India",
+    "RBI"
+   ]
+  },
+  {
+   "id": "women",
+   "name": "Women's employment",
+   "type": "Cross-cutting",
+   "depth": "Moderate",
+   "keywords": [
+    "female labour force participation",
+    "women night shifts factories",
+    "women workforce new plant",
+    "jobs for women factory"
+   ],
+   "watch": [
+    "Ministry of Labour",
+    "Foxconn",
+    "Tata Electronics Hosur"
+   ]
+  },
+  {
+   "id": "tax",
+   "name": "Tax policy and administration",
+   "type": "Cross-cutting",
+   "depth": "Moderate",
+   "keywords": [
+    "GST Council decisions",
+    "permanent establishment electronics",
+    "PE safe harbour",
+    "IEPF unclaimed",
+    "tax holiday investment",
+    "customs notification"
+   ],
+   "watch": [
+    "CBDT",
+    "GST Council",
+    "MCA",
+    "CBIC"
+   ]
+  },
+  {
+   "id": "env",
+   "name": "Environmental clearance and industrial land",
+   "type": "Cross-cutting",
+   "depth": "Moderate",
+   "keywords": [
+    "EIA notification amendment",
+    "green belt norms industry",
+    "environmental clearance granted plant",
+    "industrial land allotted crore",
+    "land bank industrial"
+   ],
+   "watch": [
+    "MoEFCC",
+    "SEIAA",
+    "state industrial land agencies"
+   ]
+  },
+  {
+   "id": "health",
+   "name": "Healthcare regulation and medical education",
+   "type": "Sector",
+   "depth": "Moderate",
+   "keywords": [
+    "PCPNDT amendment",
+    "NMC MBBS seats",
+    "new medical college approved",
+    "hospital investment crore"
+   ],
+   "watch": [
+    "MoHFW",
+    "NMC",
+    "Apollo",
+    "Manipal",
+    "Narayana",
+    "Max"
+   ]
+  },
+  {
+   "id": "tourism",
+   "name": "Tourism, hospitality and heritage",
+   "type": "Sector",
+   "depth": "Moderate",
+   "keywords": [
+    "homestay policy",
+    "hotel bye-laws",
+    "tourism MoU crore",
+    "hotel investment state",
+    "heritage monument rules"
+   ],
+   "watch": [
+    "Ministry of Tourism",
+    "IHCL",
+    "ITC Hotels",
+    "Marriott",
+    "Lemon Tree"
+   ]
+  },
+  {
+   "id": "robotics",
+   "name": "Robotics and physical AI",
+   "type": "Sector",
+   "depth": "Moderate",
+   "keywords": [
+    "robotics policy India",
+    "robotics park",
+    "robotics manufacturing investment",
+    "robotics startup funding India"
+   ],
+   "watch": [
+    "UP government",
+    "Addverb",
+    "GreyOrange",
+    "Ati Motors"
+   ]
+  },
+  {
+   "id": "states",
+   "name": "State-level strategy and EoDB",
+   "type": "Cross-cutting",
+   "depth": "Moderate",
+   "keywords": [
+    "state cabinet approves investment",
+    "MoU signed crore",
+    "state industrial policy 2026",
+    "Uttar Pradesh investment",
+    "Tamil Nadu investment",
+    "Andhra Pradesh investment",
+    "Telangana investment",
+    "Odisha investment",
+    "Maharashtra investment",
+    "Karnataka investment",
+    "Punjab investment"
+   ],
+   "watch": [
+    "Invest UP",
+    "Guidance TN",
+    "Invest Karnataka",
+    "AP EDB",
+    "Telangana Industries",
+    "Invest Odisha",
+    "MIDC",
+    "Invest Punjab",
+    "MPIDC",
+    "Invest Rajasthan"
+   ]
+  },
+  {
+   "id": "macro",
+   "name": "Growth, jobs and macro narrative",
+   "type": "Cross-cutting",
+   "depth": "Moderate",
+   "keywords": [
+    "private capex India",
+    "GFCF growth",
+    "new investment announcements quarter",
+    "manufacturing jobs India",
+    "GDP growth India"
+   ],
+   "watch": [
+    "MoSPI",
+    "RBI",
+    "CMIE"
+   ]
+  }
+ ],
+ "emerging": [
+  {
+   "id": "furniture",
+   "name": "Furniture",
+   "keywords": [
+    "furniture manufacturing India",
+    "furniture cluster"
+   ]
+  },
+  {
+   "id": "metals",
+   "name": "Fabricated metals",
+   "keywords": [
+    "fabricated metal products India"
+   ]
+  },
+  {
+   "id": "meddevices",
+   "name": "Medical devices",
+   "keywords": [
+    "medical devices PLI",
+    "medical devices park"
+   ]
+  },
+  {
+   "id": "defence",
+   "name": "Defence and aerospace",
+   "keywords": [
+    "defence manufacturing investment",
+    "aerospace plant India"
+   ]
+  },
+  {
+   "id": "renewables",
+   "name": "Renewables manufacturing",
+   "keywords": [
+    "solar module plant",
+    "ALMM"
+   ]
+  }
+ ],
+ "topics": [
+  {
+   "id": "tech",
+   "name": "Electronics & technology",
+   "areas": [
+    "electronics",
+    "robotics"
+   ]
+  },
+  {
+   "id": "consumer",
+   "name": "Textiles, footwear & consumer goods",
+   "areas": [
+    "textiles",
+    "footwear",
+    "sports",
+    "gems"
+   ]
+  },
+  {
+   "id": "machinery",
+   "name": "Machinery & engineering",
+   "areas": [
+    "capgoods"
+   ]
+  },
+  {
+   "id": "jobs",
+   "name": "Jobs, wages & workers",
+   "areas": [
+    "labour",
+    "women",
+    "housing"
+   ]
+  },
+  {
+   "id": "trade",
+   "name": "Trade & exports",
+   "areas": [
+    "trade",
+    "msme"
+   ]
+  },
+  {
+   "id": "rules",
+   "name": "Business rules & reform",
+   "areas": [
+    "dereg",
+    "qco",
+    "tax",
+    "env"
+   ]
+  },
+  {
+   "id": "industry",
+   "name": "Investment & industrial policy",
+   "areas": [
+    "indpolicy",
+    "fdi",
+    "clusters",
+    "macro"
+   ]
+  },
+  {
+   "id": "states",
+   "name": "States",
+   "areas": [
+    "states"
+   ]
+  },
+  {
+   "id": "cities",
+   "name": "Cities, health & tourism",
+   "areas": [
+    "urban",
+    "health",
+    "tourism"
+   ]
+  }
+ ],
+ "kinds": {
+  "Investment": "New investments",
+  "Regulation": "Policy & rule changes",
+  "Development": "Reports & updates"
+ }
+}
