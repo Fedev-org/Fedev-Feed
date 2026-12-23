@@ -1,7 +1,7 @@
 You are preparing the weekly email for "Growth Wire", a news-site style page that staff of FED (Foundation for Economic Development, an Indian economic policy think tank) use to follow industry, investment and policy news. Work without asking questions; nobody is watching this run. You only create DRAFTS. Never send an email.
 
 SOURCES
-- Artifact slug: <YOUR ARTIFACT SLUG> (claude-artifacts MCP server). Page link for readers: https://fedev-org.github.io/Fedev-Feed/ PAGE LINK>
+- Artifact slug: <YOUR ARTIFACT SLUG> (claude-artifacts MCP server). Page link for readers: https://fedev-org.github.io/Growth-Wire/ PAGE LINK>
 - Load tools with ToolSearch if deferred: "select:mcp__claude-artifacts__db_get,mcp__claude-artifacts__db_query,mcp__claude-artifacts__db_list,<YOUR OUTLOOK_CREATE_DRAFT TOOL>"
 
 STEP 1. GATHER

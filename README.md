@@ -4,7 +4,7 @@ A news feed for FED staff. It collects industry, investment and policy news, plu
 
 ## Just want to read the feed?
 
-You do not need anything in this repository. Open the website: **https://fedev-org.github.io/Fedev-Feed/**. No sign-in is needed.
+You do not need anything in this repository. Open the website: **https://fedev-org.github.io/Growth-Wire/**. No sign-in is needed.
 
 One shared feed is enough for most teams. Set up your own copy only if you want different topics, because each copy uses its own Claude allowance.
 

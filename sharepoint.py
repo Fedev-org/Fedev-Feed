@@ -20,7 +20,7 @@ STATE = os.path.join(HERE, ".sharepoint_state.json")
 IST = timezone(timedelta(hours=5, minutes=30))
 
 # Folders never read (matched against any part of the path, case ignored)
-SKIP = ["00. admin", "11. personal folders", "fed feed", "05. python code", "interview", "fundraising",
+SKIP = ["00. admin", "11. personal folders", "growth wire", "fed feed", "05. python code", "interview", "fundraising",
         "payroll", "finance", "recruit", "salary", "contracts"]
 EXT = {".docx", ".doc", ".pptx", ".ppt", ".xlsx", ".xls", ".pdf"}
 MAX_NEW_PER_RUN, MAX_TOTAL = 2, 20
@@ -41,7 +41,7 @@ def jsave(path, data):
 
 
 def default_root():
-    # this folder lives at <library>\02. Non-State specific\FED Feed
+    # this folder lives at <library>\02. Non-State specific\Growth Wire
     return os.path.dirname(os.path.dirname(HERE))
 
 
