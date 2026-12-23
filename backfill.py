@@ -9,7 +9,7 @@ These stories are headline tier: no AI summary.
   python backfill.py month 2021-12 [--pib]                  # one month
   python backfill.py run --months "2026-11 2026-10" [--pib] [--until 2026-11-22] [--index]
         # several months, newest first; skips months already done; pauses around the
-        # scheduled collection runs (5 am, 1 pm, 7 pm) so they are not slowed by Google
+        # scheduled collection runs (7 am, 1 pm, 5 pm) so they are not slowed by Google
   python backfill.py refilter 2021-12                       # apply the current keep rules to a month file
   python backfill.py stats 2021-12
   python backfill.py index                                  # rebuild index.json and top.json
@@ -191,7 +191,7 @@ def pib_month(a, b, log, workers=12):
     log.append(f"pib found {len(out)}")
     return out
 
-BUSY = [(4, 50, 5, 50), (12, 50, 13, 50), (18, 50, 19, 50)]  # scheduled collection runs (local time)
+BUSY = [(6, 50, 7, 50), (12, 50, 13, 50), (16, 50, 17, 50)]  # scheduled collection runs (local time)
 def wait_if_busy(enabled):
     while enabled:
         n = datetime.now(); m = n.hour * 60 + n.minute
