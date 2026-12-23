@@ -12,6 +12,7 @@ These stories are headline tier: no AI summary.
         # scheduled collection runs (5 am, 1 pm, 7 pm) so they are not slowed by Google
   python backfill.py refilter 2021-12                       # apply the current keep rules to a month file
   python backfill.py stats 2021-12
+  python backfill.py index                                  # rebuild index.json and top.json
 
 --arch DIR writes the month files somewhere else (used by the GitHub Actions run).
 Standard library only. Gentle on Google: 3 workers, pauses, backs off on 429.
@@ -337,6 +338,11 @@ def cmd_refilter(args):
     if args.index:
         collector.archive_months(args.arch, [], {})
 
+def cmd_index(args):
+    """Rebuild index.json and top.json from the month files in --arch."""
+    collector.archive_months(args.arch, [], {})
+    print(open(os.path.join(args.arch, "index.json"), encoding="utf-8").read())
+
 def cmd_stats(args):
     p = os.path.join(args.arch, args.month + ".json")
     d = json.load(open(p, encoding="utf-8"))["items"]
@@ -353,6 +359,7 @@ if __name__ == "__main__":
     m = sp.add_parser("month"); m.add_argument("month"); common(m)
     r = sp.add_parser("run"); r.add_argument("--months", required=True); r.add_argument("--force", action="store_true"); common(r)
     f = sp.add_parser("refilter"); f.add_argument("month"); f.add_argument("--arch", default=ARCH); f.add_argument("--index", action="store_true")
+    ix = sp.add_parser("index"); ix.add_argument("--arch", default=ARCH)
     s = sp.add_parser("stats"); s.add_argument("month"); s.add_argument("--arch", default=ARCH)
     args = p.parse_args()
-    {"month": cmd_month, "run": cmd_run, "refilter": cmd_refilter, "stats": cmd_stats}[args.cmd](args)
+    {"month": cmd_month, "run": cmd_run, "refilter": cmd_refilter, "index": cmd_index, "stats": cmd_stats}[args.cmd](args)
