@@ -1,0 +1,47 @@
+name: Backfill past months
+
+# Fills in past months of headlines on GitHub's servers, alongside the run on the FED laptop.
+# Each job does its months one at a time and commits each month file as soon as it is done.
+# The next scheduled collection run adds the new months to the site's index.
+
+on:
+  workflow_dispatch:
+    inputs:
+      groups:
+        description: 'JSON list of month groups, e.g. ["2024-06 2024-05", "2024-04 2024-03"]'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        months: ${{ fromJSON(inputs.groups) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Fill months
+        env:
+          MONTHS: ${{ matrix.months }}
+        run: |
+          git config user.name "growth-wire-backfill"
+          git config user.email "growth-wire-backfill@users.noreply.github.com"
+          mkdir -p "$RUNNER_TEMP/out"
+          for m in $MONTHS; do
+            python -u backfill.py month "$m" --pib --arch "$RUNNER_TEMP/out" || { echo "month $m failed"; continue; }
+            for try in 1 2 3 4 5; do
+              git fetch -q origin main && git reset -q --hard origin/main
+              cp "$RUNNER_TEMP/out/$m.json" site/data/archive/
+              git add "site/data/archive/$m.json"
+              git commit -q -m "Backfill $m (headline only)" || break
+              git push -q origin HEAD:main && break
+              sleep $((try * 7))
+            done
+          done
