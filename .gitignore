@@ -7,3 +7,5 @@ __pycache__/
 Thumbs.db
 sharepoint_cues.json
 .sharepoint_state.json*
+archive_index.json
+archive_index.json.tmp

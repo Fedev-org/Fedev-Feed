@@ -1,4 +1,4 @@
-"""FED Sector Watch collector.
+"""Growth Wire collector.
 
 Pulls Google News search feeds for every keyword and watch-list name in
 config.json, keeps only items newer than a cut-off, drops ones already seen,
@@ -354,11 +354,28 @@ def cmd_docs(args):
         n += 1
     print(json.dumps({"docs": n, "outdir": args.outdir}))
 
-PUBLIC_FIELDS = ("title", "summary", "why", "category", "areas", "topics", "importance", "published", "publishedAt",
+PUBLIC_FIELDS = ("tier", "title", "summary", "why", "category", "areas", "topics", "importance", "published", "publishedAt",
                  "sources", "url", "source", "geo", "amount", "entities", "added")
 
+def archive_info():
+    """Publisher links, Wayback copies and saved-copy paths written by archive.py (kept beside this script)."""
+    try:
+        return json.load(open(os.path.join(HERE, "archive_index.json"), encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        return {}
+
+def with_archive(i, info):
+    a = info.get(i["id"])
+    if a:
+        if a.get("u"): i["orig"] = a["u"]
+        if a.get("wb"): i["wb"] = a["wb"]
+        if a.get("p"): i["saved"] = a["p"]
+    return i
+
 def cmd_sitefile(args):
-    """Merge database dumps (one JSON object per line: id, data) into the file the page reads for signed-out visitors."""
+    """Merge database dumps (one JSON object per line: id, data) into the files the page reads.
+    latest.json holds the last --days days. Older stories move to data/archive/YYYY-MM.json,
+    which the page loads only when someone picks a longer time range."""
     try:
         have = {i["id"]: i for i in json.load(open(args.out, encoding="utf-8"))["items"]}
     except FileNotFoundError:
@@ -372,14 +389,69 @@ def cmd_sitefile(args):
             d = row.get("data")
             if row.get("id") and isinstance(d, dict) and d.get("title") and d.get("sources"):
                 have[row["id"]] = dict({"id": row["id"]}, **{k: d[k] for k in PUBLIC_FIELDS if d.get(k)})
+    info = archive_info()
+    for i in have.values():
+        with_archive(i, info)
     cut = (datetime.now(IST) - timedelta(days=args.days)).strftime("%Y-%m-%d")
     items = sorted((i for i in have.values() if i.get("published", "") >= cut), key=lambda i: i.get("publishedAt", ""), reverse=True)
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    old = [i for i in have.values() if i.get("published", "") < cut]
+    data = os.path.dirname(args.out)
+    moved = archive_months(os.path.join(data, "archive"), old, info)
+    os.makedirs(data, exist_ok=True)
     tmp = args.out + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump({"lastRun": args.last_run, "items": items}, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"lastRun": args.last_run, "since": cut, "items": items}, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, args.out)
-    print(json.dumps({"before": before, "now": len(items), "bytes": os.path.getsize(args.out)}))
+    print(json.dumps({"before": before, "now": len(items), "moved_to_archive": moved, "bytes": os.path.getsize(args.out)}))
+
+TOP_FIELDS = ("id", "title", "category", "topics", "importance", "published", "publishedAt", "sources", "url", "source", "geo", "amount", "summary", "orig", "wb", "saved", "tier")
+
+def archive_months(arch, old, info):
+    """Add stories to their month files, then rebuild index.json (months and counts) and top.json (the most covered stories of every month)."""
+    os.makedirs(arch, exist_ok=True)
+    by = {}
+    for i in old:
+        by.setdefault(i.get("published", "")[:7], []).append(i)
+    for ym, add in by.items():
+        if not re.fullmatch(r"\d{4}-\d{2}", ym):
+            continue
+        path = os.path.join(arch, ym + ".json")
+        try:
+            have = {i["id"]: i for i in json.load(open(path, encoding="utf-8"))["items"]}
+        except FileNotFoundError:
+            have = {}
+        for i in add:
+            have[i["id"]] = i  # the newer copy wins: it may carry a summary
+        write_month(path, ym, have.values())
+    # refresh archive links in every month file and rebuild the index
+    months, top = {}, []
+    for f in sorted(os.listdir(arch)):
+        m = re.fullmatch(r"(\d{4}-\d{2})\.json", f)
+        if not m:
+            continue
+        path = os.path.join(arch, f)
+        its = json.load(open(path, encoding="utf-8"))["items"]
+        changed = False
+        for i in its:
+            a = info.get(i["id"])
+            if a and (a.get("wb") != i.get("wb") or a.get("u") != i.get("orig") or a.get("p") != i.get("saved")):
+                with_archive(i, info); changed = True
+        if changed:
+            write_month(path, m.group(1), its)
+        months[m.group(1)] = len(its)
+        ranked = sorted(its, key=lambda i: (i.get("importance") or 3, -len(i.get("sources") or [])))
+        top += [{k: i[k] for k in TOP_FIELDS if i.get(k)} for i in ranked[:40] if (i.get("importance") or 3) <= 2]
+    json.dump({"months": months, "stories": sum(months.values())}, open(os.path.join(arch, "index.json"), "w", encoding="utf-8"), separators=(",", ":"))
+    top.sort(key=lambda i: i.get("publishedAt", ""), reverse=True)
+    json.dump({"items": top}, open(os.path.join(arch, "top.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    return len(old)
+
+def write_month(path, ym, its):
+    its = sorted(its, key=lambda i: i.get("publishedAt", ""), reverse=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({"month": ym, "items": its}, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, path)
 
 def cmd_ids(args):
     urls = json.load(open(args.file, encoding="utf-8"))
@@ -394,6 +466,6 @@ if __name__ == "__main__":
     g = sp.add_parser("docs"); g.add_argument("stories"); g.add_argument("writeups"); g.add_argument("--outdir", required=True)
     e = sp.add_parser("headlines"); e.add_argument("file"); e.add_argument("--outdir", required=True); e.add_argument("--chunk", type=int, default=350)
     f = sp.add_parser("build"); f.add_argument("file"); f.add_argument("decisions"); f.add_argument("--out", required=True); f.add_argument("--max-sources", type=int, default=8); f.add_argument("--resolve-budget", type=int, default=400)
-    h = sp.add_parser("sitefile"); h.add_argument("files", nargs="+"); h.add_argument("--last-run", required=True); h.add_argument("--out", default=os.path.join(HERE, "site", "data", "latest.json")); h.add_argument("--days", type=int, default=120)
+    h = sp.add_parser("sitefile"); h.add_argument("files", nargs="+"); h.add_argument("--last-run", required=True); h.add_argument("--out", default=os.path.join(HERE, "site", "data", "latest.json")); h.add_argument("--days", type=int, default=31)
     args = p.parse_args()
     {"collect": cmd_collect, "mark": cmd_mark, "resolve": cmd_resolve, "ids": cmd_ids, "headlines": cmd_headlines, "build": cmd_build, "docs": cmd_docs, "sitefile": cmd_sitefile}[args.cmd](args)

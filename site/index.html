@@ -13,51 +13,75 @@
 --red:#9F4A54;--rose:#F5E8EA;--orange:#FEB95F;--peach:#FFF1DE;--orange-700:#9A5B00;
 --edge:#C2C1C2;--ink:#1A1A1A;--mute:#4A4A4A;--faint:#6B7280;--line:#E1E6EC;--r:10px}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:120px}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{margin:0;background:#fff;color:var(--ink);font:15px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
 h1,h2,h3,p{margin:0}
 a{color:inherit}
-button,input{font:inherit}
+button,input,select,textarea{font:inherit}
 :focus-visible{outline:3px solid #B8E6D7;outline-offset:2px}
 .w{max-width:1240px;margin:0 auto;padding-inline:max(20px,3vw)}
 .bar{display:flex;height:5px}.bar i{background:var(--indigo);flex:73}.bar b{background:var(--ming);flex:27;margin-left:2px}
 
 /* header */
-header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:saturate(1.4) blur(6px);border-bottom:1px solid var(--line)}
-.mast{display:flex;align-items:center;gap:22px;height:64px}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:saturate(1.4) blur(6px);border-bottom:1px solid var(--line)}
+.mast{display:flex;align-items:center;gap:18px;height:66px}
+.burger{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;flex:none}
+.burger:hover{background:var(--panel);border-color:#C9D3DE}
+.burger svg{width:22px;height:22px}
 .brand{display:flex;align-items:center;gap:14px;text-decoration:none;flex:none}
 .brand img{height:34px;width:auto}
 .brand span{font-size:18px;font-weight:700;color:var(--indigo);padding-left:14px;border-left:1px solid var(--line)}
 nav.links{display:flex;gap:4px;margin-left:auto}
 nav.links a{font-size:14px;color:var(--mute);text-decoration:none;padding:8px 10px;border-radius:8px}
 nav.links a:hover{color:var(--indigo);background:var(--panel)}
-.srch{position:relative;flex:0 1 300px}
+.srch{position:relative;flex:0 1 280px}
 .srch input{width:100%;height:42px;border:1px solid var(--edge);background:#fff;color:var(--ink);padding:0 36px 0 38px;border-radius:8px;font-size:14px}
 .srch input:hover{border-color:#8A96A3}
 .srch input:focus{border-color:var(--ming);outline:3px solid #B8E6D7;outline-offset:0}
 .srch svg{position:absolute;left:12px;top:12px;width:18px;height:18px}
 .srch kbd{position:absolute;right:10px;top:11px;font:12px Arial;color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:var(--soft)}
-.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 12px}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--mute);cursor:pointer;font-size:13px;white-space:nowrap;transition:background .15s,border-color .15s}
-.tabs button:hover{background:var(--panel);border-color:#C9D3DE;color:var(--indigo)}
-.tabs button[aria-pressed=true]{background:var(--indigo);border-color:var(--indigo);color:#fff;font-weight:700}
+.hbtn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--indigo);font-weight:700;font-size:14px;cursor:pointer;flex:none;white-space:nowrap}
+.hbtn:hover{background:var(--panel);border-color:#C9D3DE}
+.hbtn svg{width:18px;height:18px}
+.hbtn.ai{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.hbtn.ai:hover{background:var(--indigo-900)}
+.badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--mint);color:var(--ming-700);font-size:12px;display:inline-grid;place-items:center}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(11,42,72,.35);z-index:40;opacity:0;transition:opacity .2s}
+.scrim.on{opacity:1}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(340px,88vw);background:#fff;z-index:41;box-shadow:8px 0 30px rgba(19,62,104,.18);transform:translateX(-104%);transition:transform .22s ease;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dhead b{font-size:17px;color:var(--indigo)}
+.x{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:8px;background:none;cursor:pointer;color:var(--mute);font-size:22px;line-height:1}
+.x:hover{background:var(--panel);color:var(--indigo)}
+.dbody{overflow:auto;padding:8px 10px 24px}
+.dgrp{padding:10px 8px 4px}
+.dgrp h3{font-size:12px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin:6px 8px 8px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:14px;text-align:left;cursor:pointer}
+.opt:hover{background:var(--panel);color:var(--indigo)}
+.opt[aria-pressed=true]{background:var(--wash);color:var(--indigo);font-weight:700}
+.opt small{color:var(--faint);font-size:12px;font-weight:400}
+.dgrp+.dgrp{border-top:1px solid var(--line)}
 
 /* hero */
 .hero{background:linear-gradient(180deg,#F4F7FA 0%,#FFFFFF 100%);border-bottom:1px solid var(--line)}
-.hero .w{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center;padding-top:44px;padding-bottom:40px}
+.hero .w{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center;padding-top:40px;padding-bottom:36px}
 .pill{display:inline-flex;align-items:center;gap:8px;background:var(--mint);color:var(--ming-700);font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px}
-.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ming);box-shadow:0 0 0 0 rgba(0,159,117,.5);animation:pulse 2.4s infinite}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ming);animation:pulse 2.4s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,159,117,.45)}70%{box-shadow:0 0 0 8px rgba(0,159,117,0)}100%{box-shadow:0 0 0 0 rgba(0,159,117,0)}}
 .hero h1{font-size:56px;line-height:1.05;letter-spacing:-.015em;color:var(--indigo);margin:18px 0 6px}
 .hero .by{font-size:15px;font-weight:700;color:var(--mute);margin-bottom:16px}
 .hero h1 em{font-style:normal;color:var(--ming)}
 .hero .sub{font-size:18px;color:var(--mute);max-width:46ch}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 28px}
-.btn{display:inline-flex;align-items:center;height:44px;padding:0 22px;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;border:1px solid var(--indigo);background:var(--indigo);color:#fff;transition:background .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;border:1px solid var(--indigo);background:var(--indigo);color:#fff;transition:background .15s}
 .btn:hover{background:var(--indigo-900)}
 .btn.ghost{background:#fff;color:var(--indigo);border-color:var(--edge)}
 .btn.ghost:hover{background:var(--wash);border-color:#9FB1C4}
+.btn.sm{height:36px;padding:0 14px;font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .stat{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:10px 12px;border:1px solid transparent;border-radius:var(--r);background:none;cursor:pointer;color:var(--mute);font-size:13px;transition:background .15s,border-color .15s}
 .stat b{font-size:26px;line-height:1.15;color:var(--c,var(--indigo))}
@@ -65,8 +89,23 @@ nav.links a:hover{color:var(--indigo);background:var(--panel)}
 .stat[aria-pressed=true]{background:#fff;border-color:var(--line);box-shadow:inset 0 -3px 0 var(--c,var(--indigo))}
 .art{width:100%;height:auto;display:block}
 
+/* filter bar */
+.fbar{position:sticky;top:var(--hh,72px);z-index:15;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+.fbar .w{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}
+.sel{position:relative;display:flex;align-items:center}
+.sel label{position:absolute;left:12px;top:5px;font-size:12px;color:var(--faint);pointer-events:none;line-height:1}
+.sel select{appearance:none;-webkit-appearance:none;height:44px;padding:16px 34px 2px 12px;border:1px solid var(--line);border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23133E68' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--indigo);font-weight:700;font-size:14px;cursor:pointer;max-width:240px}
+.sel select:hover{border-color:#C9D3DE;background-color:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--indigo);font-weight:700;font-size:14px;cursor:pointer}
+.chip:hover{background:var(--soft);border-color:#C9D3DE}
+.chip[aria-pressed=true]{background:var(--mint);border-color:#9ED9C5;color:var(--ming-700)}
+.chip svg{width:16px;height:16px}
+.fcount{margin-left:auto;font-size:13px;color:var(--faint)}
+.reset{background:none;border:0;color:var(--ming-700);font-weight:700;font-size:13px;cursor:pointer;padding:6px 4px}
+.reset:hover{text-decoration:underline}
+
 /* sections */
-.sec{padding:40px 0}
+.sec{padding:36px 0}
 .sec.panel{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .sh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .sh h2{font-size:24px;line-height:1.25;color:var(--indigo)}
@@ -87,6 +126,14 @@ h2 a:hover,h3 a:hover,.pol a:hover{color:var(--ming-700);text-decoration:underli
 .src a:hover{color:var(--ming-700);border-color:var(--ming)}
 .why{margin-top:12px;padding:12px 14px;background:var(--soft);border:1px solid var(--line);border-left:3px solid var(--ming);border-radius:8px;font-size:14px;max-width:70ch}
 .why b{color:var(--ming-700);margin-right:6px}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:10px}
+.act{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;color:var(--ming-700);font-weight:700;cursor:pointer;font-size:13px;text-decoration:none}
+.act:hover{text-decoration:underline}
+.act svg{width:15px;height:15px}
+.act.saved{color:var(--orange-700)}
+.act.saved svg path{fill:var(--orange)}
+.copies{display:none;gap:16px;flex-wrap:wrap}
+.open .copies,.lead .copies{display:inline-flex}
 
 /* top stories */
 .top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -99,17 +146,15 @@ h2 a:hover,h3 a:hover,.pol a:hover{color:var(--ming-700);text-decoration:underli
 .side article{padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:var(--r);transition:border-color .15s,box-shadow .15s}
 .side article:hover{border-color:#C9D3DE;box-shadow:0 4px 14px rgba(19,62,104,.06)}
 .side h3{font-size:16px;line-height:1.35;color:var(--indigo)}
+.side .acts{margin-top:6px}
 
 /* feed */
 .main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
 .feedcard{padding:6px 24px 24px}
-.fhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 0 4px}
+.fhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between;padding:18px 0 4px}
 .fhead h2{font-size:22px;color:var(--indigo)}
-.seg{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:10px}
-.seg button{height:34px;padding:0 14px;border:0;border-radius:7px;background:none;color:var(--mute);cursor:pointer;font-size:13px;font-weight:700}
-.seg button:hover{color:var(--indigo)}
-.seg button[aria-pressed=true]{background:#fff;color:var(--indigo);box-shadow:0 1px 3px rgba(19,62,104,.15)}
-.day{position:sticky;top:var(--hh,112px);z-index:2;background:#fff;font-size:13px;font-weight:700;color:var(--indigo);margin:16px 0 0;padding:10px 0 8px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.fhead span{font-size:13px;color:var(--faint)}
+.day{position:sticky;top:calc(var(--hh,72px) + var(--fh,64px));z-index:2;background:#fff;font-size:13px;font-weight:700;color:var(--indigo);margin:16px 0 0;padding:10px 0 8px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
 .day::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ming)}
 .item{padding:18px 0;border-bottom:1px solid var(--line)}
 .item:last-of-type{border-bottom:0}
@@ -118,19 +163,19 @@ h2 a:hover,h3 a:hover,.pol a:hover{color:var(--ming-700);text-decoration:underli
 .item.open p{-webkit-line-clamp:unset}
 .item .why{display:none}
 .item.open .why{display:block}
-.tog{background:none;border:0;color:var(--ming-700);font-weight:700;cursor:pointer;font-size:13px;padding:0;margin-top:8px}
-.tog:hover{text-decoration:underline}
+.hl{font-size:12px;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .empty{padding:28px 0;color:var(--mute)}
 .morebtn{display:flex;margin:22px auto 0}
+.loadnote{font-size:13px;color:var(--faint);text-align:center;margin-top:14px}
 
 /* sidebar */
-aside{display:grid;gap:20px;position:sticky;top:calc(var(--hh,112px) + 16px)}
+aside{display:grid;gap:20px;position:sticky;top:calc(var(--hh,72px) + var(--fh,64px) + 16px)}
 aside .card{padding:20px}
 aside h2{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--indigo);margin-bottom:10px}
 .ico{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;flex:none}
 .ico svg{width:18px;height:18px}
 .i-red{background:var(--rose)}.i-ming{background:var(--mint)}.i-ind{background:var(--wash)}.i-org{background:var(--peach)}
-.sub p{font-size:14px;color:var(--mute);margin-bottom:12px}
+.sub p,.askcard p{font-size:14px;color:var(--mute);margin-bottom:12px}
 .sub form{display:flex;flex-direction:column;gap:8px}
 .sub input{height:44px;border:1px solid var(--edge);border-radius:8px;background:#fff;color:var(--ink);padding:0 12px;font-size:15px}
 .sub .msg{font-size:13px;color:var(--mute);margin-top:8px}
@@ -140,11 +185,50 @@ aside h2{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ind
 .pol li:first-child{border:0;padding-top:2px}
 .pol small{display:block;color:var(--faint);margin-top:3px;font-size:12px}
 
+/* assistant */
+.ask{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:#fff;z-index:41;box-shadow:-8px 0 30px rgba(19,62,104,.18);transform:translateX(104%);transition:transform .22s ease;display:flex;flex-direction:column}
+.ask.on{transform:none}
+.ask .dhead{gap:10px}
+.ask .dhead div{display:flex;align-items:center;gap:10px}
+.convo{flex:1;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px;background:var(--soft)}
+.hint{font-size:14px;color:var(--mute)}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sugg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:13px;color:var(--indigo);cursor:pointer;text-align:left}
+.sugg button:hover{border-color:#9FB1C4;background:var(--wash)}
+.msgq{align-self:flex-end;max-width:85%;background:var(--indigo);color:#fff;padding:10px 14px;border-radius:12px 12px 2px 12px;font-size:14px}
+.msga{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.55}
+.msga h4{font-size:15px;color:var(--indigo);margin:10px 0 6px}
+.msga h4:first-child{margin-top:0}
+.msga ul{margin:4px 0 8px;padding-left:18px}
+.msga li{margin:4px 0}
+.msga p{margin:6px 0}
+.msga a{color:var(--ming-700)}
+.msga sup a{text-decoration:none;font-weight:700;font-size:11px}
+.msga .meta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12px;color:var(--faint);border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.msga .meta button{background:none;border:0;color:var(--ming-700);font-weight:700;cursor:pointer;font-size:12px;padding:0}
+.askin{border-top:1px solid var(--line);padding:12px 14px 14px;background:#fff}
+.askrow{display:flex;gap:8px;align-items:flex-end}
+.askrow textarea{flex:1;min-height:46px;max-height:140px;resize:none;border:1px solid var(--edge);border-radius:10px;padding:12px;font-size:15px;line-height:1.4}
+.askrow textarea:focus{border-color:var(--ming);outline:3px solid #B8E6D7;outline-offset:0}
+.icb{display:grid;place-items:center;width:46px;height:46px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;flex:none}
+.icb:hover{background:var(--panel)}
+.icb svg{width:20px;height:20px}
+.icb.send{background:var(--indigo);border-color:var(--indigo)}
+.icb.send:hover{background:var(--indigo-900)}
+.icb.rec{background:var(--rose);border-color:var(--red);animation:pulse2 1.2s infinite}
+@keyframes pulse2{50%{box-shadow:0 0 0 6px rgba(159,74,84,.15)}}
+.mode{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--faint);margin-top:8px}
+.mode button{background:none;border:0;color:var(--ming-700);font-weight:700;cursor:pointer;font-size:12px;padding:0}
+.cfg{border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px;font-size:13px;color:var(--mute)}
+.cfg b{color:var(--indigo)}
+.cfg input{width:100%;height:40px;margin:8px 0;border:1px solid var(--edge);border-radius:8px;padding:0 10px;font-size:14px}
+.cfg .row{display:flex;gap:8px;flex-wrap:wrap}
+
 /* how it works */
 .how{text-align:center}
 .how>.w>h2{font-size:24px;color:var(--indigo)}
 .how>.w>p{color:var(--mute);margin:6px 0 26px}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;text-align:left}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;text-align:left}
 .steps .card{padding:24px}
 .steps .ico{width:44px;height:44px;margin-bottom:16px}
 .steps .ico svg{width:22px;height:22px}
@@ -158,10 +242,13 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 footer .w{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding-top:20px;padding-bottom:22px}
 footer a{color:var(--indigo)}
 
-@media(max-width:1060px){nav.links{display:none}.srch{margin-left:auto}}
-@media(max-width:960px){.hero .w{grid-template-columns:minmax(0,1fr)}.art{max-width:520px;margin:0 auto}.top,.main{grid-template-columns:minmax(0,1fr)}aside{position:static}.steps{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.mast{height:auto;flex-wrap:wrap;padding:12px 0;gap:12px}.srch{flex:1 1 100%;margin:0}.srch kbd{display:none}.brand span{font-size:16px}
- .hero h1{font-size:42px}.hero .sub{font-size:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.lead{padding:20px}.lead h2{font-size:23px}.feedcard{padding:4px 16px 18px}.art{display:none}html{scroll-padding-top:170px}}
+@media(max-width:1180px){nav.links{display:none}.srch{margin-left:auto}}
+@media(max-width:960px){.hero .w{grid-template-columns:minmax(0,1fr)}.art{max-width:520px;margin:0 auto}.top,.main{grid-template-columns:minmax(0,1fr)}aside{position:static}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.fcount{width:100%;margin:0}}
+@media(max-width:760px){.hbtn .t{display:none}.hbtn{padding:0 11px}}
+@media(max-width:640px){.mast{height:auto;flex-wrap:wrap;padding:12px 0;gap:10px}.srch{order:9;flex:1 1 100%;margin:0}.srch kbd{display:none}.brand span{font-size:16px}.brand img{height:30px}
+ .hero h1{font-size:42px}.hero .sub{font-size:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.lead{padding:20px}.lead h2{font-size:23px}.feedcard{padding:4px 16px 18px}.art{display:none}.steps{grid-template-columns:minmax(0,1fr)}
+ .fbar{position:static}.sel,.sel select{flex:1 1 140px;max-width:none;width:100%}.day{top:var(--hh,120px)}aside{top:auto}#savedBtn{margin-left:auto}}
+@media(max-width:480px){.brand img{display:none}.brand span{border:0;padding:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -170,13 +257,30 @@ footer a{color:var(--indigo)}
  <div class="bar"><i></i><b></b></div>
  <div class="w">
   <div class="mast">
+   <button class="burger" id="menuBtn" aria-label="Open menu: sectors, type, time" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="#133E68" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="1.6" fill="#009F75" stroke="none"/></svg></button>
    <a class="brand" href="#"><img src="logo-color.png" alt="FED"><span>Growth Wire</span></a>
    <nav class="links" aria-label="Sections"><a href="#topwrap">Top stories</a><a href="#latest">Latest</a><a href="#how">How it works</a></nav>
    <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="#133E68" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20" stroke="#009F75"/></svg><input type="search" id="q" placeholder="Search stories, companies, states" aria-label="Search"><kbd>/</kbd></div>
+   <button class="hbtn" id="savedBtn" aria-pressed="false" title="Saved for later"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="t">Saved</span><span class="badge" id="savedN">0</span></button>
+   <button class="hbtn ai" id="askBtn" aria-controls="ask" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="t">Ask AI</span></button>
   </div>
-  <nav class="tabs" id="tabs" aria-label="Topics"></nav>
  </div>
 </header>
+
+<div class="scrim" id="scrim" hidden></div>
+<nav class="drawer" id="drawer" aria-label="Explore" hidden>
+ <div class="dhead"><b>Explore</b><button class="x" data-close aria-label="Close menu">×</button></div>
+ <div class="dbody">
+  <div class="dgrp"><h3>Sectors</h3><div id="dSector"></div></div>
+  <div class="dgrp"><h3>Type</h3><div id="dKind"></div></div>
+  <div class="dgrp"><h3>Time</h3><div id="dRange"></div></div>
+  <div class="dgrp"><h3>Your tools</h3>
+   <button class="opt" data-go="saved">Saved for later <small id="dSavedN">0</small></button>
+   <button class="opt" data-go="ask">Ask the AI assistant <small>Type or speak</small></button>
+   <button class="opt" data-go="how">How it works</button>
+  </div>
+ </div>
+</nav>
 
 <section class="hero" aria-label="Overview"><div class="w">
  <div>
@@ -184,7 +288,7 @@ footer a{color:var(--indigo)}
   <h1>Growth <em>Wire</em></h1>
   <p class="by">by Foundation for Economic Development</p>
   <p class="sub">India's industry, investment and policy news in one feed, updated three times a day.</p>
-  <div class="cta"><a class="btn" href="#latest">Read the latest</a><button class="btn ghost" data-k="Regulation" id="ctaPol">Policy</button></div>
+  <div class="cta"><a class="btn" href="#latest">Read the latest</a><button class="btn ghost" data-k="Regulation" id="ctaPol">Policy</button><button class="btn ghost" data-go="ask">Ask AI</button></div>
   <div class="stats" aria-label="Last 7 days">
    <button class="stat" data-k="" style="--c:var(--indigo)"><b id="sAll">0</b>stories this week</button>
    <button class="stat" data-k="Regulation" style="--c:var(--red)"><b id="sReg">0</b>policy</button>
@@ -249,21 +353,29 @@ footer a{color:var(--indigo)}
  </svg>
 </div></section>
 
+<div class="fbar" id="fbar"><div class="w" role="group" aria-label="Filters">
+ <div class="sel"><label for="fSector">Sector</label><select id="fSector"></select></div>
+ <div class="sel"><label for="fKind">Type</label><select id="fKind"></select></div>
+ <div class="sel"><label for="fRange">Time</label><select id="fRange"></select></div>
+ <div class="sel"><label for="fShow">Show</label><select id="fShow"><option value="all">All stories</option><option value="top">Top stories</option></select></div>
+ <button class="chip" id="fSaved" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
+ <button class="reset" id="reset" hidden>Clear filters</button>
+ <span class="fcount" id="fcount" role="status"></span>
+</div></div>
+
 <section class="sec" id="topwrap" aria-label="Top stories"><div class="w">
- <div class="sh"><div><h2>Top stories</h2><p>Most covered, policy first.</p></div></div>
+ <div class="sh"><div><h2>Top stories</h2><p id="topsub">Most covered, policy first.</p></div></div>
  <div class="top" id="top"><div class="empty" id="lead">Loading stories</div><div class="side" id="side"></div></div>
 </div></section>
 
 <section class="sec panel" id="latest"><div class="w main">
  <main class="card feedcard">
-  <div class="fhead"><h2 id="ftitle">Latest</h2>
-   <div class="seg" id="seg" role="group" aria-label="Show">
-    <button data-k="" aria-pressed="true">All</button><button data-k="Regulation" aria-pressed="false">Policy</button><button data-k="Investment" aria-pressed="false">Investment</button><button data-k="official" aria-pressed="false">Official</button>
-   </div>
-  </div>
+  <div class="fhead"><h2 id="ftitle">Latest</h2><span id="fsub"></span></div>
   <div id="feed"></div>
  </main>
  <aside>
+  <section class="card askcard"><h2><span class="ico i-ind"><svg viewBox="0 0 24 24" fill="none" stroke="#133E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg></span>Ask AI</h2>
+   <p>Type or speak. Get a brief built from your feed.</p><button class="btn sm" data-go="ask">Open assistant</button></section>
   <section class="card"><h2><span class="ico i-red"><svg viewBox="0 0 24 24" fill="none" stroke="#9F4A54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg></span>Policy this week</h2><ul class="pol" id="pol"></ul></section>
   <section class="card sub" id="subbox">
    <h2><span class="ico i-ming"><svg viewBox="0 0 24 24" fill="none" stroke="#007A5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>Weekly email</h2>
@@ -280,119 +392,238 @@ footer a{color:var(--indigo)}
  <p>From hundreds of sources to one clear feed.</p>
  <div class="steps">
   <div class="card"><span class="ico i-ind"><svg viewBox="0 0 24 24" fill="none" stroke="#133E68" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="17" r="2.5" fill="#009F75" stroke="none"/></svg></span><h3>1. Collect</h3><p>Hundreds of news searches, plus government sites read directly. <span class="off">Official</span> means straight from a government site.</p></div>
-  <div class="card"><span class="ico i-ming"><svg viewBox="0 0 24 24" fill="none" stroke="#007A5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span><h3>2. Sort</h3><p>One story per event, every outlet listed. Tagged as policy, investment or update.</p></div>
+  <div class="card"><span class="ico i-ming"><svg viewBox="0 0 24 24" fill="none" stroke="#007A5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span><h3>2. Sort</h3><p>One story per event, every outlet listed. Tagged by sector and as policy, investment or update.</p></div>
   <div class="card"><span class="ico i-org"><svg viewBox="0 0 24 24" fill="none" stroke="#9A5B00" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><h3>3. Update</h3><p>5 am, 1 pm and 7 pm, daily. <span class="new"></span> marks stories new since your last visit.</p></div>
+  <div class="card"><span class="ico i-red"><svg viewBox="0 0 24 24" fill="none" stroke="#9F4A54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/></svg></span><h3>4. Keep</h3><p>Each article is saved to a private FED archive and to the Wayback Machine, so it stays readable if the source removes it.</p></div>
  </div>
  <details class="card"><summary>Government sites read directly</summary><ul>
   <li>PIB (every English release)</li><li>DGFT notices and circulars</li><li>BIS Quality Control Orders</li><li>Reserve Bank of India</li><li>DPIIT</li><li>MeitY</li><li>Labour and Employment</li><li>Textiles</li><li>MSME</li><li>Housing and Urban Affairs</li><li>Tourism</li><li>Skill Development</li><li>New and Renewable Energy</li><li>Science and Technology</li><li>Legislative Department</li><li>Economic Affairs</li><li>Heavy Industries</li><li>Youth Affairs and Sports</li><li>MoEFCC</li><li>India Semiconductor Mission</li><li>NITI Aayog</li><li>DGTR</li><li>GST Council</li><li>National Medical Commission</li><li>Invest India</li><li>PRS bill tracker</li>
  </ul></details>
- <p class="note">Summaries are automated. Check the source before citing. CBIC, the Gazette and state agencies come via news searches.</p>
+ <p class="note">Summaries are automated. Check the source before citing. Older stories marked "Headline only" have no summary yet.</p>
 </div></section>
 <footer><div class="w"><span>Growth Wire by Foundation for Economic Development.</span><a href="#">Back to top ↑</a></div></footer>
+
+
+<div class="ask" id="ask" role="dialog" aria-modal="true" aria-label="AI assistant" hidden>
+ <div class="dhead"><div><span class="ico i-ind"><svg viewBox="0 0 24 24" fill="none" stroke="#133E68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg></span><b>Ask Growth Wire</b></div><button class="x" data-close aria-label="Close assistant">×</button></div>
+ <div class="convo" id="convo" aria-live="polite">
+  <div class="hint" id="askHint">Ask for a brief on any sector, state or time range. Answers come only from Growth Wire stories, with links.
+   <div class="sugg" id="sugg">
+    <button>Textiles and apparel policy this week</button>
+    <button>Top investments this month</button>
+    <button>What changed in electronics yesterday?</button>
+    <button>Labour and jobs news for a state secretary, past month</button>
+    <button>Tamil Nadu investments this week</button>
+   </div>
+  </div>
+ </div>
+ <form class="askin" id="askForm">
+  <div class="askrow">
+   <textarea id="askQ" rows="1" placeholder="Ask about a sector, state or policy" aria-label="Your question"></textarea>
+   <button class="icb" type="button" id="mic" aria-label="Speak your question" title="Speak"><svg viewBox="0 0 24 24" fill="none" stroke="#133E68" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+   <button class="icb send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="mode"><span id="modeTxt">Quick brief from stored summaries</span><button type="button" id="cfgBtn">AI settings</button></div>
+ </form>
+</div>
 
 <script>
 {
 const TOPICS=[
- {id:"tech",name:"Electronics & tech",areas:["electronics","robotics"]},
- {id:"consumer",name:"Textiles & consumer goods",areas:["textiles","footwear","sports","gems"]},
- {id:"machinery",name:"Machinery",areas:["capgoods"]},
- {id:"jobs",name:"Jobs & labour",areas:["labour","women","housing"]},
- {id:"trade",name:"Trade & exports",areas:["trade","msme"]},
- {id:"rules",name:"Reforms & rules",areas:["dereg","qco","tax","env"]},
- {id:"industry",name:"Industrial policy",areas:["indpolicy","fdi","clusters","macro"]},
- {id:"states",name:"States",areas:["states"]},
- {id:"cities",name:"Cities, health & tourism",areas:["urban","health","tourism"]}
+ {id:"tech",name:"Electronics & tech",areas:["electronics","robotics"],w:/electronic|semiconductor|\bchips?\b|mobile|smartphone|laptop|robot|data cent|\bai\b|artificial intelligence|display fab|osat|meity|ism\b|foxconn|dixon|tata electronics/},
+ {id:"consumer",name:"Textiles & consumer goods",areas:["textiles","footwear","sports","gems"],w:/textile|apparel|garment|cotton|yarn|fabric|footwear|leather|shoe|sports goods|toy|gems?\b|jewel|diamond|consumer goods/},
+ {id:"machinery",name:"Machinery",areas:["capgoods"],w:/machiner|capital goods|machine tool|engineering goods|heavy industr|equipment|motors?\b|drives?\b|pumps?\b/},
+ {id:"jobs",name:"Jobs & labour",areas:["labour","women","housing"],w:/\bjobs?\b|labou?r|wage|worker|employment|women|hostel|housing|epfo|esic|skill/},
+ {id:"trade",name:"Trade & exports",areas:["trade","msme"],w:/export|import|trade|tariff|\bfta\b|customs|dgft|msme|small business/},
+ {id:"rules",name:"Reforms & rules",areas:["dereg","qco","tax","env"],w:/reform|dereg|compliance|\bqco|quality control|\bgst\b|\btax|environment|clearance|ease of doing/},
+ {id:"industry",name:"Industrial policy",areas:["indpolicy","fdi","clusters","macro"],w:/industrial policy|\bfdi\b|cluster|industrial park|\bpli\b|manufacturing policy|economy|gdp|dpiit|investment policy/},
+ {id:"states",name:"States",areas:["states"],w:/\bstates?\b/},
+ {id:"cities",name:"Cities, health & tourism",areas:["urban","health","tourism"],w:/\bcit(y|ies)\b|urban|health|hospital|tourism|metro\b/},
+ {id:"emerging",name:"Emerging sectors",areas:[],w:/furniture|medical device|defen[cs]e|aerospace|solar|renewable|fabricated metal/}
 ];
+const STATES=["andhra pradesh","arunachal pradesh","assam","bihar","chhattisgarh","goa","gujarat","haryana","himachal pradesh","jharkhand","karnataka","kerala","madhya pradesh","maharashtra","manipur","meghalaya","mizoram","nagaland","odisha","punjab","rajasthan","sikkim","tamil nadu","telangana","tripura","uttar pradesh","uttarakhand","west bengal","delhi","jammu and kashmir","ladakh","puducherry"];
 const A2T={};TOPICS.forEach(t=>t.areas.forEach(a=>A2T[a]=t.id));
 const KIND={Investment:"Investment",Regulation:"Policy",Development:"Update"};
+const KINDS=[["","All types"],["Regulation","Policy"],["Investment","Investment"],["Development","Update"],["official","Official notices"]];
+const RANGES=[["today","Today",0],["yesterday","Yesterday",1],["week","Past week",7],["month","Past month",31],["year","Past year",365],["all","Past 5 years",1830]];
+const ARCHIVE_REPO="https://github.com/Fedev-org/Growth-Wire-Archive/blob/main/";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const st={topic:'',kind:'',q:'',limit:30};
-let items=[],db=null,myId=null,mySub=null,loaded=false;
+const st={topic:'',kind:'',range:'week',show:'all',saved:false,q:'',limit:30};
+let items=[],latest=[],live=[],arch=new Map(),topExtra=[],months=[],loadedM=new Set(),loadingM=null,latestSince='',db=null,myId=null,mySub=null,loaded=false;
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
-const dayLabel=s=>{if(s===ymd(new Date()))return 'Today';if(s===daysAgo(1))return 'Yesterday';const[y,m,d]=String(s).split('-').map(Number);return y?new Date(y,m-1,d).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'}):''};
+const dayLabel=s=>{if(s===ymd(new Date()))return 'Today';if(s===daysAgo(1))return 'Yesterday';const[y,m,d]=String(s).split('-').map(Number);if(!y)return '';const dt=new Date(y,m-1,d);return dt.toLocaleDateString('en-IN',dt.getFullYear()===new Date().getFullYear()?{weekday:'long',day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'})};
 const tm=i=>{const t=new Date(i.publishedAt||'');return isNaN(t)?'':t.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})};
-const ago=iso=>{const t=new Date(iso);if(isNaN(t))return '';const m=Math.round((Date.now()-t)/60000);if(m<60)return m<=1?'just now':m+' min ago';const h=Math.round(m/60);if(h<24)return h+' hr ago';return t.toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
+const ago=iso=>{const t=new Date(iso);if(isNaN(t))return '';const m=Math.round((Date.now()-t)/60000);if(m<60)return m<=1?'just now':m+' min ago';const h=Math.round(m/60);if(h<24)return h+' hr ago';return t.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:t.getFullYear()===new Date().getFullYear()?undefined:'numeric'})};
 const safe=u=>/^https:\/\//.test(u||'')?u:'';
 const nm=n=>{n=String(n||'').trim();return /^https?:\/\//.test(n)||/^www\./.test(n)?n.replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,''):n};
 const srcs=i=>(i.sources&&i.sources.length?i.sources:[{name:i.source,url:i.url}]).filter(s=>s&&s.name).map(s=>({name:nm(s.name),url:s.url}));
-const topicsOf=i=>[...new Set((i.areas||[]).map(a=>A2T[a]).filter(Boolean))];
+const topicsOf=i=>{const t=new Set((i.areas||[]).map(a=>A2T[a]||'emerging'));(i.topics||[]).forEach(x=>TOPICS.some(T=>T.id===x)&&t.add(x));return [...t]};
 const OFF=/(\.gov\.in|\.nic\.in|rbi\.org\.in|nmc\.org\.in)$/;
-const kc=i=>isOff(i)?'c-off':'c-'+(i.category||'Development');
 const isOff=i=>srcs(i).some(s=>{try{return OFF.test(new URL(s.url).hostname)}catch(e){return false}});
+const kc=i=>isOff(i)?'c-off':'c-'+(i.category||'Development');
 let lastVisit='';try{lastVisit=localStorage.getItem('fsw-visit')||''}catch(e){}
 const isNew=i=>lastVisit&&(i.added||'')>lastVisit;
 setTimeout(()=>{try{localStorage.setItem('fsw-visit',new Date().toISOString())}catch(e){}},8000);
-try{const s=JSON.parse(localStorage.getItem('fsw3')||'{}');st.topic=s.topic||'';st.kind=s.kind||''}catch(e){}
-const save=()=>{try{localStorage.setItem('fsw3',JSON.stringify({topic:st.topic,kind:st.kind}))}catch(e){}};
 
-$('tabs').innerHTML='<button data-t="" aria-pressed="true">All topics</button>'+TOPICS.map(t=>`<button data-t="${t.id}" aria-pressed="false">${esc(t.name)}</button>`).join('');
-const sizeHdr=()=>document.documentElement.style.setProperty('--hh',$('hdr').offsetHeight+'px');
-new ResizeObserver(sizeHdr).observe($('hdr'));
+// ---------- view state: saved in this browser and in the link ----------
+try{const s=JSON.parse(localStorage.getItem('gw-view')||'{}');for(const k of ['topic','kind','range','show'])if(typeof s[k]==='string')st[k]=s[k]}catch(e){}
+try{const h=new URLSearchParams(location.hash.slice(1));for(const k of ['topic','kind','range','show'])if(h.has(k))st[k]=h.get(k);if(h.get('saved')==='1')st.saved=true}catch(e){}
+if(!RANGES.some(r=>r[0]===st.range))st.range='week';
+const save=()=>{try{localStorage.setItem('gw-view',JSON.stringify({topic:st.topic,kind:st.kind,range:st.range,show:st.show}))}catch(e){}
+ const h=new URLSearchParams();if(st.topic)h.set('topic',st.topic);if(st.kind)h.set('kind',st.kind);if(st.range!=='week')h.set('range',st.range);if(st.show!=='all')h.set('show',st.show);if(st.saved)h.set('saved','1');
+ history.replaceState(null,'',h.toString()?'#'+h:location.pathname+location.search)};
 
-const link=(i,txt)=>{const u=safe(i.url||srcs(i)[0]?.url);return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${txt}</a>`:txt};
+// ---------- saved for later (this browser) ----------
+let saved={};try{saved=JSON.parse(localStorage.getItem('gw-saved')||'{}')}catch(e){}
+const isSaved=i=>!!saved[i.id];
+function toggleSave(id){const i=items.find(x=>x.id===id)||saved[id]?.item||topExtra.find(x=>x.id===id);if(!i)return;
+ if(saved[id])delete saved[id];else saved[id]={at:new Date().toISOString(),item:i};
+ try{localStorage.setItem('gw-saved',JSON.stringify(saved))}catch(e){}
+ document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`).forEach(b=>paintSave(b,!!saved[id]));countSaved();if(st.saved)render()}
+const paintSave=(b,on)=>{b.classList.toggle('saved',on);b.setAttribute('aria-pressed',String(on));b.lastChild.textContent=on?'Saved':'Save'};
+function countSaved(){const n=Object.keys(saved).length;$('savedN').textContent=n;$('dSavedN').textContent=n}
+const savedList=()=>Object.values(saved).sort((a,b)=>b.at.localeCompare(a.at)).map(s=>items.find(x=>x.id===s.item.id)||s.item);
+
+// ---------- menus ----------
+function fillMenus(){
+ const counts={};rangePool().forEach(i=>topicsOf(i).forEach(t=>counts[t]=(counts[t]||0)+1));
+ $('fSector').innerHTML='<option value="">All sectors</option>'+TOPICS.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+ $('fKind').innerHTML=KINDS.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('');
+ $('fRange').innerHTML=RANGES.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join('');
+ $('dSector').innerHTML=`<button class="opt" data-t="">All sectors</button>`+TOPICS.map(t=>`<button class="opt" data-t="${t.id}">${esc(t.name)} <small>${loaded?(counts[t.id]||0):''}</small></button>`).join('');
+ $('dKind').innerHTML=KINDS.map(k=>`<button class="opt" data-k="${k[0]}">${k[1]}</button>`).join('');
+ $('dRange').innerHTML=RANGES.map(r=>`<button class="opt" data-r="${r[0]}">${r[1]}</button>`).join('');
+}
+const sizeHdr=()=>{document.documentElement.style.setProperty('--hh',$('hdr').offsetHeight+'px');document.documentElement.style.setProperty('--fh',(getComputedStyle($('fbar')).position==='sticky'?$('fbar').offsetHeight:0)+'px')};
+new ResizeObserver(sizeHdr).observe($('hdr'));new ResizeObserver(sizeHdr).observe($('fbar'));
+
+function openPanel(el,btn){closePanels();el.hidden=false;$('scrim').hidden=false;document.body.classList.add('lock');
+ requestAnimationFrame(()=>{el.classList.add('on');$('scrim').classList.add('on')});if(btn)btn.setAttribute('aria-expanded','true');
+ if(el.id==='drawer')fillMenus(),paint();setTimeout(()=>(el.id==='ask'?$('askQ'):el.querySelector('.opt[aria-pressed=true]')||el.querySelector('button'))?.focus(),60)}
+function closePanels(){for(const el of [$('drawer'),$('ask')]){if(el.hidden)continue;el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},230)}
+ $('scrim').classList.remove('on');setTimeout(()=>{if(!$('scrim').classList.contains('on'))$('scrim').hidden=true},230);document.body.classList.remove('lock');
+ $('menuBtn').setAttribute('aria-expanded','false');$('askBtn').setAttribute('aria-expanded','false')}
+
+// ---------- links and labels ----------
+const mainUrl=i=>safe(i.orig)||safe(i.url)||safe(srcs(i)[0]?.url);
+const link=(i,txt)=>{const u=mainUrl(i);return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${txt}</a>`:txt};
 const srcLine=(i,max)=>{const s=srcs(i);if(!s.length)return '';const a=x=>safe(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`:esc(x.name);
  return `<div class="src">${s.slice(0,max).map(a).join(', ')}${s.length>max?` <span class="rest">+${s.length-max} more</span>`:''}</div>`};
 const allSrc=i=>{const s=srcs(i);return s.length?`<div class="src">Sources: ${s.map(x=>safe(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`:esc(x.name)).join(', ')}</div>`:''};
-const lab=(i,t)=>`<div class="lab">${isNew(i)?'<span class="new" title="New since your last visit"></span>':''}${isOff(i)?'<span class="off">OFFICIAL</span>':''}<span class="kind k-${esc(i.category)}">${esc(KIND[i.category]||'Update')}</span>${i.geo?`<span>${esc(i.geo)}</span>`:''}${i.amount?`<span>${esc(i.amount)}</span>`:''}${t?`<span>${esc(t)}</span>`:''}</div>`;
+const lab=(i,t)=>`<div class="lab">${isNew(i)?'<span class="new" title="New since your last visit"></span>':''}${isOff(i)?'<span class="off">OFFICIAL</span>':''}<span class="kind k-${esc(i.category)}">${esc(KIND[i.category]||'Update')}</span>${i.geo?`<span>${esc(i.geo)}</span>`:''}${i.amount?`<span>${esc(i.amount)}</span>`:''}${t?`<span>${esc(t)}</span>`:''}${i.tier==='headline'?'<span class="hl">Headline only</span>':''}</div>`;
+const BM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+const copies=i=>{const a=[];if(safe(i.wb))a.push(`<a class="act" href="${esc(i.wb)}" target="_blank" rel="noopener" title="Copy saved by the Internet Archive">Archived copy</a>`);
+ if(i.saved&&/^articles\/[\w\/.-]+$/.test(i.saved))a.push(`<a class="act" href="${esc(ARCHIVE_REPO+i.saved)}" target="_blank" rel="noopener" title="Full text in the private FED archive. GitHub sign-in needed.">FED copy</a>`);
+ return a.length?`<span class="copies">${a.join('')}</span>`:''};
+const acts=(i,more)=>`<div class="acts"><button class="act${isSaved(i)?' saved':''}" data-save="${esc(i.id)}" aria-pressed="${isSaved(i)}">${BM}<span>${isSaved(i)?'Saved':'Save'}</span></button>${more?`<button class="act tog" aria-expanded="false">More</button>`:''}${copies(i)}</div>`;
 
-// top stories: widely reported, policy first, recent; stories outside the topic tabs rank lower
-const weight=i=>Math.min(srcs(i).length,8)+(i.summary?3:0)+(i.category==='Regulation'?4:0)+(topicsOf(i).length?0:-6)-(Date.now()-new Date(i.publishedAt||0))/216e5;
+// ---------- filtering ----------
+const R=()=>RANGES.find(r=>r[0]===st.range)||RANGES[2];
+function inRange(i){const p=i.published||'';const r=R();if(r[0]==='today')return p===ymd(new Date());if(r[0]==='yesterday')return p===daysAgo(1);return p>=daysAgo(r[2]-1)}
+const rangePool=()=>items.filter(inRange);
+const textOf=i=>[i.title,i.summary,i.why,i.geo,(i.entities||[]).join(' '),srcs(i).map(s=>s.name).join(' ')].join(' ').toLowerCase();
 function pool(){const q=st.q.toLowerCase();
- return items.filter(i=>(!st.topic||topicsOf(i).includes(st.topic))&&(!q||[i.title,i.summary,i.geo,(i.entities||[]).join(' '),srcs(i).map(s=>s.name).join(' ')].join(' ').toLowerCase().includes(q)))}
+ const base=st.saved?savedList():items.filter(inRange);
+ return base.filter(i=>(!st.topic||topicsOf(i).includes(st.topic))&&(!q||textOf(i).includes(q)))}
 const byKind=i=>!st.kind||(st.kind==='official'?isOff(i):i.category===st.kind);
+const cover=i=>Math.min(srcs(i).length,8)+(i.summary?3:0)+(i.category==='Regulation'?4:0)+(topicsOf(i).length?0:-6);
+const rankTop=l=>[...l].sort((a,b)=>(a.importance||3)-(b.importance||3)||cover(b)-cover(a)||(b.publishedAt||'').localeCompare(a.publishedAt||''));
+const ym=s=>String(s).slice(0,7);
+function monthsNeeded(rid){if(st.saved&&!rid)return [];const r=RANGES.find(x=>x[0]===(rid||st.range))||RANGES[2];if(r[2]<=31&&daysAgo(r[2]-1)>=latestSince)return [];
+ const from=ym(daysAgo(r[2]-1));return months.filter(m=>m>=from&&!loadedM.has(m))}
+
+function paint(){
+ document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===st.topic)));
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===st.kind)));
+ document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===st.range)));
+ $('fSector').value=st.topic;$('fKind').value=st.kind;$('fRange').value=st.range;$('fShow').value=st.show;
+ $('fSaved').setAttribute('aria-pressed',String(st.saved));$('savedBtn').setAttribute('aria-pressed',String(st.saved));
+ $('reset').hidden=!(st.topic||st.kind||st.range!=='week'||st.show!=='all'||st.saved||st.q);
+}
 
 function render(){
- document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===st.topic)));
- document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===st.kind)));
+ paint();
  const t=TOPICS.find(x=>x.id===st.topic);
- $('ftitle').textContent=st.q?'Search results':(t?t.name:'Latest');
+ $('ftitle').textContent=st.saved?'Saved for later':st.q?'Search results':(t?t.name:'Latest');
  if(!loaded)return;
  const p=pool();
- if(!items.length){$('lead').textContent='No stories yet.';$('side').innerHTML='';$('feed').innerHTML='';return}
- // top stories
- const recent=p.filter(i=>(i.published||'')>=daysAgo(2));
- const rank=[...(recent.length>=5?recent:p)].sort((a,b)=>(a.importance||3)-(b.importance||3)||weight(b)-weight(a));
+ const rl=R()[1].toLowerCase();
+ // top stories for the chosen range
+ let tp=p;if(!st.saved&&!st.q&&R()[2]>31){const have=new Set(p.map(i=>i.id));tp=p.concat(topExtra.filter(i=>!have.has(i.id)&&inRange(i)&&(!st.topic||topicsOf(i).includes(st.topic))))}
+ const rank=rankTop(tp.filter(byKind));
  const lead=rank[0],side=rank.slice(1,5);
- $('topwrap').hidden=!!st.q||!lead;
- const wk=p.filter(i=>(i.published||'')>=daysAgo(6));$('sAll').textContent=wk.length;$('sReg').textContent=wk.filter(i=>i.category==='Regulation').length;$('sInv').textContent=wk.filter(i=>i.category==='Investment').length;$('sOff').textContent=wk.filter(isOff).length;
- if(lead){$('lead').className='lead';$('lead').innerHTML=`${lab(lead,ago(lead.publishedAt))}<h2>${link(lead,esc(lead.title))}</h2>${lead.summary?`<p>${esc(lead.summary)}</p>`:''}${lead.why?`<div class="why"><b>Why it matters</b>${esc(lead.why)}</div>`:''}${srcLine(lead,5)}`}
- $('side').innerHTML=side.map(i=>`<article class="${kc(i)}">${lab(i,ago(i.publishedAt))}<h3>${link(i,esc(i.title))}</h3>${srcLine(i,2)}</article>`).join('');
- const shown=new Set(st.q?[]:[lead,...side].filter(Boolean).map(i=>i.id));
- const list=p.filter(i=>!shown.has(i.id)&&byKind(i));
- if(!list.length){$('feed').innerHTML='<p class="empty">Nothing here. Try another topic.</p>'}
- else{let h='',last='';
-  list.slice(0,st.limit).forEach(i=>{if(i.published!==last){last=i.published;h+=`<div class="day">${esc(dayLabel(last))}</div>`}
-   const extra=i.why||srcs(i).length>2;
-   h+=`<article class="item ${kc(i)}" data-id="${esc(i.id)}">${lab(i,tm(i))}<h3>${link(i,esc(i.title))}</h3>${i.summary?`<p>${esc(i.summary)}</p>`:''}${i.why?`<div class="why"><b>Why it matters</b>${esc(i.why)}</div>`:''}<div class="srcwrap">${srcLine(i,2)}</div>${extra?`<button class="tog" aria-expanded="false">More</button>`:''}</article>`});
-  if(list.length>st.limit)h+=`<button class="btn ghost morebtn" id="more">Show more</button>`;
-  $('feed').innerHTML=h}
+ $('topwrap').hidden=!!st.q||st.saved||!lead;
+ $('topsub').textContent=`Most covered, policy first. ${R()[1]}${t?', '+t.name:''}.`;
+ const wk=items.filter(i=>(i.published||'')>=daysAgo(6)&&(!st.topic||topicsOf(i).includes(st.topic)));const L=n=>n.toLocaleString('en-IN');$('sAll').textContent=L(wk.length);$('sReg').textContent=L(wk.filter(i=>i.category==='Regulation').length);$('sInv').textContent=L(wk.filter(i=>i.category==='Investment').length);$('sOff').textContent=L(wk.filter(isOff).length);
+ if(lead){$('lead').className='lead';$('lead').innerHTML=`${lab(lead,ago(lead.publishedAt))}<h2>${link(lead,esc(lead.title))}</h2>${lead.summary?`<p>${esc(lead.summary)}</p>`:''}${lead.why?`<div class="why"><b>Why it matters</b>${esc(lead.why)}</div>`:''}${srcLine(lead,5)}${acts(lead,false)}`}
+ $('side').innerHTML=side.map(i=>`<article class="${kc(i)}">${lab(i,ago(i.publishedAt))}<h3>${link(i,esc(i.title))}</h3>${srcLine(i,2)}${acts(i,false)}</article>`).join('');
+ const shown=new Set(st.q||st.saved||st.show==='top'?[]:[lead,...side].filter(Boolean).map(i=>i.id));
+ let list=p.filter(i=>!shown.has(i.id)&&byKind(i));
+ if(st.show==='top')list=rankTop(list.filter(i=>(i.importance||3)<=2||srcs(i).length>=3));
+ const need=monthsNeeded();
+ $('fcount').textContent=(st.saved?`${list.length} saved`:`${p.filter(byKind).length.toLocaleString('en-IN')} stories, ${rl}`)+(need.length?', more loading as you scroll':'');
+ $('fsub').textContent=st.saved?'Kept in this browser':st.show==='top'?'Ranked by coverage':R()[1];
+ if(!list.length){$('feed').innerHTML=need.length?'<p class="empty">Loading older stories</p>':`<p class="empty">${st.saved?'Nothing saved yet. Use Save on any story.':'Nothing here. Try another sector or a longer time range.'}</p>`;if(need.length)loadMore();return}
+ let h='',last='';
+ list.slice(0,st.limit).forEach(i=>{if(st.show!=='top'&&i.published!==last){last=i.published;h+=`<div class="day">${esc(dayLabel(last))}</div>`}
+  const extra=i.why||srcs(i).length>2||i.wb||i.saved;
+  h+=`<article class="item ${kc(i)}" data-id="${esc(i.id)}">${lab(i,st.show==='top'||st.saved?dayLabel(i.published):tm(i))}<h3>${link(i,esc(i.title))}</h3>${i.summary?`<p>${esc(i.summary)}</p>`:''}${i.why?`<div class="why"><b>Why it matters</b>${esc(i.why)}</div>`:''}<div class="srcwrap">${srcLine(i,2)}</div>${acts(i,extra)}</article>`});
+ if(list.length>st.limit||need.length)h+=`<button class="btn ghost morebtn" id="more">${list.length>st.limit?'Show more':'Load older stories'}</button>`;
+ if(loadingM)h+=`<p class="loadnote">Loading ${esc(loadingM)}</p>`;
+ $('feed').innerHTML=h;
  const pol=items.filter(i=>i.category==='Regulation'&&(i.published||'')>=daysAgo(6)).sort((a,b)=>(a.importance||3)-(b.importance||3)).slice(0,6);
  $('pol').innerHTML=pol.length?pol.map(i=>`<li>${link(i,esc(i.title))}<small>${esc(dayLabel(i.published))}${isOff(i)?' · Official':''}</small></li>`).join(''):'<li><small>None this week.</small></li>';
 }
 
+// ---------- events ----------
+const setF=(k,v)=>{st[k]=v;st.limit=30;if(k!=='saved')st.saved=false;save();render();if(monthsNeeded().length&&(st.q||k==='range'))loadMore()};
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-t]');if(t){st.topic=t.dataset.t;st.limit=30;save();render();return}
- const k=e.target.closest('[data-k]');if(k){st.kind=k.dataset.k&&st.kind===k.dataset.k?'':k.dataset.k;st.limit=30;save();render();if(!k.closest('#seg'))$('latest').scrollIntoView();return}
+ const sv=e.target.closest('[data-save]');if(sv){toggleSave(sv.dataset.save);return}
+ if(e.target.closest('[data-close]')||e.target.id==='scrim'){closePanels();return}
+ const go=e.target.closest('[data-go]');if(go){const g=go.dataset.go;if(g==='ask'){openPanel($('ask'),$('askBtn'))}else{closePanels();if(g==='saved')setF('saved',true),$('latest').scrollIntoView();if(g==='how')$('how').scrollIntoView()}return}
+ const t=e.target.closest('[data-t]');if(t){setF('topic',t.dataset.t);if(t.closest('#drawer')){closePanels();$('latest').scrollIntoView()}return}
+ const r=e.target.closest('[data-r]');if(r){setF('range',r.dataset.r);if(r.closest('#drawer')){closePanels();$('latest').scrollIntoView()}return}
+ const k=e.target.closest('[data-k]');if(k){const v=k.closest('#drawer')?k.dataset.k:(k.dataset.k&&st.kind===k.dataset.k?'':k.dataset.k);setF('kind',v);if(k.closest('#drawer'))closePanels();if(!k.closest('#fbar'))$('latest').scrollIntoView();return}
  const g=e.target.closest('.tog');if(g){const a=g.closest('.item'),open=a.classList.toggle('open');g.textContent=open?'Less':'More';g.setAttribute('aria-expanded',String(open));
-  const i=items.find(x=>x.id===a.dataset.id);if(i)a.querySelector('.srcwrap').innerHTML=open?allSrc(i):srcLine(i,2);return}
- if(e.target.id==='more'){st.limit+=30;render()}
+  const i=items.find(x=>x.id===a.dataset.id)||saved[a.dataset.id]?.item;if(i)a.querySelector('.srcwrap').innerHTML=open?allSrc(i):srcLine(i,2);return}
+ if(e.target.id==='more'){const total=pool().filter(byKind).length;if(st.limit<total)st.limit+=30;render();if(st.limit>=total)loadMore()}
 });
-$('q').addEventListener('input',e=>{st.q=e.target.value.trim();st.limit=30;render()});
-addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('q').focus()}if(e.key==='Escape'&&document.activeElement===$('q')){$('q').value='';st.q='';render();$('q').blur()}});
-addEventListener('claude:export',e=>e.detail.setRows('#feed',pool().filter(byKind).map(i=>({Date:i.published,Type:KIND[i.category]||'',Official:isOff(i)?'Yes':'',Headline:i.title,Summary:i.summary||'','Why it matters':i.why||'',Location:i.geo||'',Amount:i.amount||'',Sources:srcs(i).map(s=>s.name+' '+(s.url||'')).join(' | ')}))));
-render();
+$('menuBtn').onclick=()=>openPanel($('drawer'),$('menuBtn'));
+$('askBtn').onclick=()=>openPanel($('ask'),$('askBtn'));
+$('savedBtn').onclick=$('fSaved').onclick=()=>{setF('saved',!st.saved);if(st.saved)$('latest').scrollIntoView()};
+$('fSector').onchange=e=>setF('topic',e.target.value);
+$('fKind').onchange=e=>setF('kind',e.target.value);
+$('fRange').onchange=e=>setF('range',e.target.value);
+$('fShow').onchange=e=>setF('show',e.target.value);
+$('reset').onclick=()=>{Object.assign(st,{topic:'',kind:'',range:'week',show:'all',saved:false,q:'',limit:30});$('q').value='';save();render()};
+let qt;$('q').addEventListener('input',e=>{st.q=e.target.value.trim();st.limit=30;st.saved=false;render();clearTimeout(qt);qt=setTimeout(()=>{if(st.q&&monthsNeeded().length)loadMore()},600)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('drawer').hidden||!$('ask').hidden)){closePanels();return}
+ if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}if(e.key==='Escape'&&document.activeElement===$('q')){$('q').value='';st.q='';render();$('q').blur()}});
+addEventListener('claude:export',e=>e.detail.setRows('#feed',pool().filter(byKind).map(i=>({Date:i.published,Type:KIND[i.category]||'',Official:isOff(i)?'Yes':'',Headline:i.title,Summary:i.summary||'','Why it matters':i.why||'',Location:i.geo||'',Amount:i.amount||'',Link:mainUrl(i),Sources:srcs(i).map(s=>s.name+' '+(s.url||'')).join(' | ')}))));
+fillMenus();countSaved();render();
 
-// past = the first month and recent = later updates, both kept in files beside the page so anyone with the link can read them;
-// live = the database, which signed-in colleagues also get as it changes
-let live=[],recent=[],past=[],lastRun='';
+// ---------- data ----------
+// latest.json = the last month. Older months sit in data/archive/YYYY-MM.json and load only when a longer range or a search needs them.
 const when=i=>(i.published||'')+(i.publishedAt||'');
-function combine(){const m=new Map();for(const l of [past,recent,live])for(const i of l)m.set(i.id,i);items=[...m.values()].sort((a,b)=>when(b).localeCompare(when(a)));loaded=true;render()}
+function combine(){const m=new Map();for(const l of [arch.values(),latest,live])for(const i of l)m.set(i.id,i);items=[...m.values()].sort((a,b)=>when(b).localeCompare(when(a)));loaded=true;render()}
+let lastRun='';
 function setRun(t){if(t&&(!lastRun||new Date(t)>new Date(lastRun))){lastRun=t;$('upd').textContent='Updated '+ago(t)}}
 const getJson=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
-const files=Promise.all([getJson('data/latest.json'),getJson('data/first-month.json')]).then(([n,p])=>{recent=n?.items||[];past=p||[];setRun(n?.lastRun);if(recent.length||past.length)combine()});
+let topLoaded=false,loadBusy=false;
+async function loadMore(all,rid){
+ if(loadBusy)return;loadBusy=true;
+ try{
+  if(!topLoaded&&(RANGES.find(x=>x[0]===(rid||st.range))||RANGES[2])[2]>31){topLoaded=true;const t=await getJson('data/archive/top.json');topExtra=t?.items||[]}
+  let need=monthsNeeded(rid);
+  while(need.length){const m=need[0];loadingM=new Date(m+'-15').toLocaleDateString('en-IN',{month:'long',year:'numeric'});render();
+   const d=await getJson('data/archive/'+m+'.json');loadedM.add(m);(d?.items||[]).forEach(i=>arch.set(i.id,i));loadingM=null;combine();
+   need=monthsNeeded(rid);if(!(st.q||all)&&pool().filter(byKind).length>st.limit)break}
+ }finally{loadBusy=false;loadingM=null}
+ render()}
+const files=Promise.all([getJson('data/latest.json'),getJson('data/archive/index.json')]).then(([n,ix])=>{latest=n?.items||[];latestSince=n?.since||daysAgo(31);months=Object.keys(ix?.months||{}).sort().reverse();setRun(n?.lastRun);if(latest.length)combine();if(monthsNeeded().length)loadMore()});
 const noSub=()=>{$('subform').hidden=true;$('subbox').querySelector('p').textContent='For the FED team. Ask the Growth Wire team to join.'};
 
 (async()=>{
@@ -418,6 +649,118 @@ $('subform').addEventListener('submit',async e=>{e.preventDefault();if(busy||!db
 $('unsub').addEventListener('click',async()=>{if(busy||!db||!myId)return;busy=true;
  try{await db.doc('subscribers/'+myId).set({email:mySub?.email||'',active:false,since:mySub?.since||'',updated:new Date().toISOString()});$('submsg').textContent='Unsubscribed.'}
  catch(err){$('submsg').textContent='Could not unsubscribe. Try again.'}busy=false});
+
+// ---------- AI assistant ----------
+// 1. Read the request: sector, state, type, time range, key words.
+// 2. Pick the matching stories from the feed (loading older months if the range needs them).
+// 3. Write the brief: with Claude when it is connected (FED proxy or the person's own key), otherwise a quick brief from the stored summaries.
+let cfg={proxy:''};getJson('assistant.json').then(c=>{if(c)cfg=c;modeTxt()});
+const getKey=()=>{try{return localStorage.getItem('gw-key')||''}catch(e){return ''}};
+const aiOn=()=>!!(cfg.proxy||getKey());
+const modeTxt=()=>{$('modeTxt').textContent=aiOn()?'Claude writes your brief from Growth Wire stories':'Quick brief from stored summaries'};
+const STOPW=new Set('a an the of in on for to and or with by at from as is are be will its it this that me my i we our you your give tell show brief summary summarise summarize what whats about news updates update latest any all top past last this week weeks month months year years today yesterday india indian please can could would should new changed change happening happened stories story points bullet bullets write make need want sector sectors short quick key main'.split(' '));
+function readAsk(text){const t=' '+text.toLowerCase()+' ';
+ let range=null;
+ if(/\btoday\b/.test(t))range='today';else if(/\byesterday\b/.test(t))range='yesterday';
+ else if(/(5|five|4|four|3|three|2|two)\s*years?|since 20[12]\d|all time/.test(t))range='all';
+ else if(/\b(year|12 months|annual)\b/.test(t))range='year';
+ else if(/\b(month|30 days|monthly|4 weeks)\b/.test(t))range='month';
+ else if(/\b(week|7 days|weekly|fortnight)\b/.test(t))range='week';
+ let topic='';for(const T of TOPICS)if(T.w.test(t)){topic=T.id;break}
+ const state=STATES.find(s=>t.includes(s))||(/\btn\b/.test(t)?'tamil nadu':'');
+ if(state&&topic==='states')topic='';
+ let kind='';if(/\b(polic(y|ies)|rules?|regulat|notification|reform|law|bill|order|scheme)/.test(t))kind='Regulation';
+ if(/\b(invest|plant|factory|capex|crore|mou|expansion)/.test(t))kind=kind?'':'Investment';
+ if(/\bofficial|government notice|gazette|pib\b/.test(t))kind='official';
+ const words=[...new Set(t.replace(/[^a-z0-9 &-]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOPW.has(w)))];
+ return {range:range||(st.range==='today'||st.range==='yesterday'?st.range:st.range||'week'),topic,state,kind,words}}
+async function retrieve(a){
+ while(loadBusy)await new Promise(r=>setTimeout(r,200));if(monthsNeeded(a.range).length)await loadMore(true,a.range);
+ const r=RANGES.find(x=>x[0]===a.range);const inR=i=>{const p=i.published||'';if(a.range==='today')return p===ymd(new Date());if(a.range==='yesterday')return p===daysAgo(1);return p>=daysAgo(r[2]-1)};
+ let l=items.filter(inR);
+ if(a.topic)l=l.filter(i=>topicsOf(i).includes(a.topic)||TOPICS.find(T=>T.id===a.topic).w.test(textOf(i)));
+ if(a.state)l=l.filter(i=>textOf(i).includes(a.state));
+ if(a.kind)l=l.filter(i=>a.kind==='official'?isOff(i):i.category===a.kind);
+ const tw=a.topic?TOPICS.find(T=>T.id===a.topic).w:null;
+ const sc=i=>{const x=textOf(i),h=(i.title||'').toLowerCase();let s=0;for(const w of a.words){if(h.includes(w))s+=6;else if(x.includes(w))s+=3}
+  if(tw&&tw.test(h))s+=8;if(a.state&&h.includes(a.state))s+=6;return s-(i.importance||3)*2+Math.min(srcs(i).length,6)/2+(i.summary?2:0)+(i.category==='Regulation'?1:0)};
+ if(!a.topic&&!a.state&&a.words.length){const hit=l.filter(i=>a.words.some(w=>textOf(i).includes(w)));if(hit.length)l=hit}
+ return {list:l.map(i=>[sc(i),i]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]),label:[a.topic?TOPICS.find(T=>T.id===a.topic).name:'',a.state?a.state.replace(/\b\w/g,c=>c.toUpperCase()):'',a.kind?(a.kind==='official'?'Official notices':KIND[a.kind]):'',r[1].toLowerCase()].filter(Boolean).join(', ')}}
+const cite=(i,n)=>`<sup><a href="${esc(mainUrl(i))}" target="_blank" rel="noopener" title="${esc(i.title)}">${n}</a></sup>`;
+function quickBrief(res){const l=res.list;if(!l.length)return `<p>No Growth Wire stories match <b>${esc(res.label)}</b>. Try a longer time range or fewer words.</p>`;
+ const n=k=>l.filter(i=>i.category===k).length;
+ const line=(i,j)=>`<li><b>${link(i,esc(i.title))}</b>${i.summary?` ${esc(i.summary)}`:''} <span style="color:var(--faint)">${esc(dayLabel(i.published))}${i.amount?' · '+esc(i.amount):''}${i.geo?' · '+esc(i.geo):''}</span></li>`;
+ const sect=(h,arr)=>arr.length?`<h4>${h}</h4><ul>${arr.map(line).join('')}</ul>`:'';
+ const top=l.slice(0,40);
+ return `<p><b>${l.length} stories</b> (${n('Regulation')} policy, ${n('Investment')} investment, ${n('Development')} updates), ${esc(res.label)}.</p>`+
+  sect('Policy',top.filter(i=>i.category==='Regulation').slice(0,5))+sect('Investment',top.filter(i=>i.category==='Investment').slice(0,5))+sect('Other updates',top.filter(i=>i.category==='Development').slice(0,3))}
+function md(s,refs){ // small, safe markdown: escape first, then headings, bullets, bold, [n] citations
+ let h=esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[(\d{1,3})\]/g,(m,n)=>refs[n-1]?cite(refs[n-1],n):m);
+ const out=[];let ul=false;for(const ln of h.split('\n')){const b=ln.match(/^\s*[-*•]\s+(.*)/);const hd=ln.match(/^#{1,4}\s+(.*)/);
+  if(b){if(!ul){out.push('<ul>');ul=true}out.push('<li>'+b[1]+'</li>');continue}if(ul){out.push('</ul>');ul=false}
+  if(hd)out.push('<h4>'+hd[1]+'</h4>');else if(ln.trim())out.push('<p>'+ln+'</p>')}
+ if(ul)out.push('</ul>');return out.join('')}
+const SYS=`You are the Growth Wire assistant for the Foundation for Economic Development (FED), an Indian economic policy think tank. You write briefs from the numbered Growth Wire news stories you are given, and from nothing else.
+Rules:
+- Use only facts in the stories. If they do not answer the question, say so plainly.
+- Cite each fact with its story number in square brackets, like [3].
+- Plain, short sentences. Lead with what matters most for policy work. Group by theme when it helps.
+- Use "## " headings and "- " bullets. No tables. Keep it under 300 words unless asked for more.
+- Never use em dashes.`;
+async function askClaude(q,res,el,history){
+ const refs=res.list.slice(0,60);
+ const ctx=refs.map((i,j)=>`[${j+1}] ${i.published} | ${KIND[i.category]||'Update'}${isOff(i)?' | Official':''}${i.geo?' | '+i.geo:''}${i.amount?' | '+i.amount:''}\n${i.title}${i.summary?'\n'+i.summary:''}${i.why?'\nWhy it matters: '+i.why:''}\nSource: ${srcs(i).map(s=>s.name).slice(0,3).join(', ')}`).join('\n\n');
+ const body={model:"claude-opus-5-5",max_tokens:4000,stream:true,output_config:{effort:"low"},fallbacks:"default",system:SYS,
+  messages:[...history,{role:"user",content:`Stories (${res.label}, ${res.list.length} matched, ${refs.length} shown):\n\n${ctx||'(none)'}\n\nRequest: ${q}`}]};
+ const key=getKey();
+ const url=cfg.proxy&&!key?cfg.proxy:"https://api.anthropic.com/v1/messages";
+ const headers={"content-type":"application/json","anthropic-version":"2026-10-21","anthropic-beta":"server-side-fallback-2026-07-01"};
+ if(url.startsWith('https://api.anthropic.com')){headers["x-api-key"]=key;headers["anthropic-dangerous-direct-browser-access"]="true"}
+ const r=await fetch(url,{method:'POST',headers,body:JSON.stringify(body)});
+ if(!r.ok){let m='';try{m=(await r.json())?.error?.message||''}catch(e){}throw new Error(r.status===401?'The API key was not accepted.':r.status===429?'Too many requests. Try again in a minute.':(m||'Request failed ('+r.status+').'))}
+ const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='',stop='';
+ for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
+  while((k=buf.indexOf('\n\n'))>=0){const ev=buf.slice(0,k);buf=buf.slice(k+2);const dl=ev.split('\n').find(x=>x.startsWith('data:'));if(!dl)continue;
+   let d;try{d=JSON.parse(dl.slice(5))}catch(e){continue}
+   if(d.type==='content_block_delta'&&d.delta?.type==='text_delta'){text+=d.delta.text;el.innerHTML=md(text,refs)}
+   else if(d.type==='message_delta'&&d.delta?.stop_reason)stop=d.delta.stop_reason;
+   else if(d.type==='error')throw new Error(d.error?.message||'Stream error')}}
+ if(stop==='refusal'&&!text)text='Claude could not answer this one. Try rephrasing.';
+ el.innerHTML=md(text,refs);return text}
+const chat=[];let asking=false;
+async function ask(q){q=q.trim();if(!q||asking)return;asking=true;$('askHint').hidden=true;
+ const c=$('convo');c.insertAdjacentHTML('beforeend',`<div class="msgq">${esc(q)}</div><div class="msga"><p>Finding stories</p></div>`);const box=c.lastElementChild;c.scrollTop=c.scrollHeight;
+ const a=readAsk(q);let res;try{res=await retrieve(a)}catch(e){res={list:[],label:''}}
+ const body=document.createElement('div');box.innerHTML='';box.appendChild(body);
+ let used='Quick brief';
+ if(aiOn()&&res.list.length){body.innerHTML='<p>Writing your brief</p>';
+  try{const ans=await askClaude(q,res,body,chat.slice(-4));chat.push({role:'user',content:q},{role:'assistant',content:ans||'(no answer)'});used='Written by Claude'}
+  catch(e){body.innerHTML=`<p style="color:var(--red)">${esc(e.message)} Showing a quick brief instead.</p>`+quickBrief(res)}}
+ else body.innerHTML=quickBrief(res);
+ box.insertAdjacentHTML('beforeend',`<div class="meta"><span>${used} · ${res.list.length} stories · ${esc(res.label)}</span><button data-filter='${esc(JSON.stringify({t:a.topic,k:a.kind,r:a.range}))}'>Show in feed</button>${'speechSynthesis' in window?'<button data-say>Read aloud</button>':''}<button data-copy>Copy</button></div>`);
+ c.scrollTop=c.scrollHeight;asking=false}
+$('askForm').addEventListener('submit',e=>{e.preventDefault();const q=$('askQ').value;$('askQ').value='';$('askQ').style.height='';ask(q)});
+$('askQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('askForm').requestSubmit()}});
+$('askQ').addEventListener('input',e=>{e.target.style.height='';e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'});
+$('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+$('convo').addEventListener('click',e=>{const m=e.target.closest('.msga');if(!m)return;
+ if(e.target.matches('[data-filter]')){const f=JSON.parse(e.target.dataset.filter);Object.assign(st,{topic:f.t||'',kind:f.k||'',range:f.r||'week',saved:false,q:'',limit:30});save();closePanels();render();if(monthsNeeded().length)loadMore();$('latest').scrollIntoView()}
+ if(e.target.matches('[data-say]')){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m.firstElementChild.innerText);u.lang='en-IN';speechSynthesis.speak(u)}
+ if(e.target.matches('[data-copy]')){navigator.clipboard?.writeText(m.firstElementChild.innerText);e.target.textContent='Copied'}});
+// voice input (Chrome and Edge)
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+if(!SR)$('mic').hidden=true;
+$('mic').onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='en-IN';rec.interimResults=true;const base=$('askQ').value;
+ rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;$('askQ').value=(base?base+' ':'')+s};
+ rec.onend=()=>{rec=null;$('mic').classList.remove('rec');$('mic').setAttribute('aria-label','Speak your question');if($('askQ').value.trim())$('askForm').requestSubmit()};
+ rec.onerror=()=>{};rec.start();$('mic').classList.add('rec');$('mic').setAttribute('aria-label','Stop listening')};
+// AI settings
+$('cfgBtn').onclick=()=>{if($('cfg')){$('cfg').remove();return}const k=getKey();
+ $('convo').insertAdjacentHTML('beforeend',`<div class="cfg" id="cfg"><b>AI settings</b><p style="margin:6px 0">${cfg.proxy?'Claude is on for FED. ':'Without a key you get a quick brief built from stored summaries. '}To have Claude write briefs with your own Anthropic API key, paste it here. It stays in this browser and goes only to Anthropic.</p>
+ <input type="password" id="keyIn" placeholder="sk-ant-..." value="${k?'••••••••':''}" autocomplete="off" aria-label="Anthropic API key"><div class="row"><button class="btn sm" type="button" id="keySave">Save key</button>${k?'<button class="btn sm ghost" type="button" id="keyDel">Remove key</button>':''}</div></div>`);
+ $('convo').scrollTop=$('convo').scrollHeight;
+ $('keySave').onclick=()=>{const v=$('keyIn').value.trim();if(v&&!v.startsWith('•')){try{localStorage.setItem('gw-key',v)}catch(e){}}$('cfg').remove();modeTxt()};
+ if($('keyDel'))$('keyDel').onclick=()=>{try{localStorage.removeItem('gw-key')}catch(e){}$('cfg').remove();modeTxt()}};
 }
 </script>
 </body>
