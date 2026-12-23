@@ -96,6 +96,9 @@ nav.links a:hover{color:var(--indigo);background:var(--panel)}
 .sel label{position:absolute;left:12px;top:5px;font-size:12px;color:var(--faint);pointer-events:none;line-height:1}
 .sel select{appearance:none;-webkit-appearance:none;height:44px;padding:16px 34px 2px 12px;border:1px solid var(--line);border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23133E68' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--indigo);font-weight:700;font-size:14px;cursor:pointer;max-width:240px}
 .sel select:hover{border-color:#C9D3DE;background-color:var(--soft)}
+.dates{display:flex;flex-wrap:wrap;gap:10px}
+.sel input[type=date]{height:44px;padding:16px 10px 2px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--indigo);font-weight:700;font-size:14px;font-family:Arial,Helvetica,sans-serif}
+.sel input[type=date]:focus{border-color:var(--ming);outline:3px solid #B8E6D7;outline-offset:0}
 .chip{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--indigo);font-weight:700;font-size:14px;cursor:pointer}
 .chip:hover{background:var(--soft);border-color:#C9D3DE}
 .chip[aria-pressed=true]{background:var(--mint);border-color:#9ED9C5;color:var(--ming-700)}
@@ -357,7 +360,8 @@ footer a{color:var(--indigo)}
  <div class="sel"><label for="fSector">Sector</label><select id="fSector"></select></div>
  <div class="sel"><label for="fKind">Type</label><select id="fKind"></select></div>
  <div class="sel"><label for="fRange">Time</label><select id="fRange"></select></div>
- <div class="sel"><label for="fShow">Show</label><select id="fShow"><option value="all">All stories</option><option value="top">Top stories</option></select></div>
+ <div class="dates" id="fDates" hidden><div class="sel"><label for="fFrom">From</label><input type="date" id="fFrom" min="2021-12-01"></div><div class="sel"><label for="fTo">To</label><input type="date" id="fTo" min="2021-12-01"></div><div class="sel"><label for="fMonth">Or one month</label><select id="fMonth"></select></div></div>
+ <div class="sel"><label for="fShow">Show</label><select id="fShow"><option value="all">Newest first</option><option value="old">Oldest first</option><option value="top">Top stories</option></select></div>
  <button class="chip" id="fSaved" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
  <button class="reset" id="reset" hidden>Clear filters</button>
  <span class="fcount" id="fcount" role="status"></span>
@@ -445,11 +449,13 @@ const STATES=["andhra pradesh","arunachal pradesh","assam","bihar","chhattisgarh
 const A2T={};TOPICS.forEach(t=>t.areas.forEach(a=>A2T[a]=t.id));
 const KIND={Investment:"Investment",Regulation:"Policy",Development:"Update"};
 const KINDS=[["","All types"],["Regulation","Policy"],["Investment","Investment"],["Development","Update"],["official","Official notices"]];
-const RANGES=[["today","Today",0],["yesterday","Yesterday",1],["week","Past week",7],["month","Past month",31],["year","Past year",365],["all","Past 5 years",1830]];
+const FIRST="2021-12-01";
+const RANGES=[["today","Today",0],["yesterday","Yesterday",1],["week","Past week",7],["month","Past month",31],["year","Past year",365],["custom","Custom dates",0],["all","All years",0]];
+const MENU_RANGES=RANGES.filter(r=>r[0]!=="all");
 const ARCHIVE_REPO="https://github.com/Fedev-org/Growth-Wire-Archive/blob/main/";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const st={topic:'',kind:'',range:'week',show:'all',saved:false,q:'',limit:30};
+const st={topic:'',kind:'',range:'week',from:'',to:'',show:'all',saved:false,q:'',limit:30};
 let items=[],latest=[],live=[],arch=new Map(),topExtra=[],months=[],loadedM=new Set(),loadingM=null,latestSince='',db=null,myId=null,mySub=null,loaded=false;
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -469,11 +475,13 @@ const isNew=i=>lastVisit&&(i.added||'')>lastVisit;
 setTimeout(()=>{try{localStorage.setItem('fsw-visit',new Date().toISOString())}catch(e){}},8000);
 
 // ---------- view state: saved in this browser and in the link ----------
-try{const s=JSON.parse(localStorage.getItem('gw-view')||'{}');for(const k of ['topic','kind','range','show'])if(typeof s[k]==='string')st[k]=s[k]}catch(e){}
-try{const h=new URLSearchParams(location.hash.slice(1));for(const k of ['topic','kind','range','show'])if(h.has(k))st[k]=h.get(k);if(h.get('saved')==='1')st.saved=true}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('gw-view')||'{}');for(const k of ['topic','kind','range','from','to','show'])if(typeof s[k]==='string')st[k]=s[k]}catch(e){}
+try{const h=new URLSearchParams(location.hash.slice(1));for(const k of ['topic','kind','range','from','to','show'])if(h.has(k))st[k]=h.get(k);if(h.get('saved')==='1')st.saved=true}catch(e){}
+if(st.range==='all'){st.range='custom';st.from=FIRST;st.to=''}
 if(!RANGES.some(r=>r[0]===st.range))st.range='week';
-const save=()=>{try{localStorage.setItem('gw-view',JSON.stringify({topic:st.topic,kind:st.kind,range:st.range,show:st.show}))}catch(e){}
- const h=new URLSearchParams();if(st.topic)h.set('topic',st.topic);if(st.kind)h.set('kind',st.kind);if(st.range!=='week')h.set('range',st.range);if(st.show!=='all')h.set('show',st.show);if(st.saved)h.set('saved','1');
+if(!['all','old','top'].includes(st.show))st.show='all';
+const save=()=>{try{localStorage.setItem('gw-view',JSON.stringify({topic:st.topic,kind:st.kind,range:st.range,from:st.from,to:st.to,show:st.show}))}catch(e){}
+ const h=new URLSearchParams();if(st.topic)h.set('topic',st.topic);if(st.kind)h.set('kind',st.kind);if(st.range!=='week')h.set('range',st.range);if(st.range==='custom'){if(st.from)h.set('from',st.from);if(st.to)h.set('to',st.to)}if(st.show!=='all')h.set('show',st.show);if(st.saved)h.set('saved','1');
  history.replaceState(null,'',h.toString()?'#'+h:location.pathname+location.search)};
 
 // ---------- saved for later (this browser) ----------
@@ -492,10 +500,11 @@ function fillMenus(){
  const counts={};rangePool().forEach(i=>topicsOf(i).forEach(t=>counts[t]=(counts[t]||0)+1));
  $('fSector').innerHTML='<option value="">All sectors</option>'+TOPICS.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
  $('fKind').innerHTML=KINDS.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('');
- $('fRange').innerHTML=RANGES.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join('');
+ $('fRange').innerHTML=MENU_RANGES.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join('');
  $('dSector').innerHTML=`<button class="opt" data-t="">All sectors</button>`+TOPICS.map(t=>`<button class="opt" data-t="${t.id}">${esc(t.name)} <small>${loaded?(counts[t.id]||0):''}</small></button>`).join('');
  $('dKind').innerHTML=KINDS.map(k=>`<button class="opt" data-k="${k[0]}">${k[1]}</button>`).join('');
- $('dRange').innerHTML=RANGES.map(r=>`<button class="opt" data-r="${r[0]}">${r[1]}</button>`).join('');
+ {const out=['<option value="">Pick a month</option>'];const n=new Date();for(let d=new Date(n.getFullYear(),n.getMonth(),1);ymd(d)>=FIRST;d.setMonth(d.getMonth()-1)){const m=ymd(d).slice(0,7);out.push(`<option value="${m}">${d.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</option>`)}$('fMonth').innerHTML=out.join('')}
+ $('dRange').innerHTML=MENU_RANGES.map(r=>`<button class="opt" data-r="${r[0]}">${r[1]}</button>`).join('');
 }
 const sizeHdr=()=>{document.documentElement.style.setProperty('--hh',$('hdr').offsetHeight+'px');document.documentElement.style.setProperty('--fh',(getComputedStyle($('fbar')).position==='sticky'?$('fbar').offsetHeight:0)+'px')};
 new ResizeObserver(sizeHdr).observe($('hdr'));new ResizeObserver(sizeHdr).observe($('fbar'));
@@ -522,7 +531,17 @@ const acts=(i,more)=>`<div class="acts"><button class="act${isSaved(i)?' saved':
 
 // ---------- filtering ----------
 const R=()=>RANGES.find(r=>r[0]===st.range)||RANGES[2];
-function inRange(i){const p=i.published||'';const r=R();if(r[0]==='today')return p===ymd(new Date());if(r[0]==='yesterday')return p===daysAgo(1);return p>=daysAgo(r[2]-1)}
+// [from, to] as YYYY-MM-DD for a view ({range, from, to}); custom dates are clamped to what the archive holds
+function span(v){v=v||st;const today=ymd(new Date());const r=RANGES.find(x=>x[0]===v.range)||RANGES[2];
+ if(r[0]==='today')return [today,today];if(r[0]==='yesterday')return [daysAgo(1),daysAgo(1)];
+ if(r[0]==='custom'||r[0]==='all'){let f=v.from||FIRST,t=v.to||today;if(f>t)[f,t]=[t,f];return [f<FIRST?FIRST:f,t>today?today:t]}
+ return [daysAgo(r[2]-1),today]}
+const fmtD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
+function rangeLabel(v){v=v||st;const r=RANGES.find(x=>x[0]===v.range)||RANGES[2];if(r[0]!=='custom'&&r[0]!=='all')return r[1];const[f,t]=span(v);
+ const mEnd=ymd(new Date(+f.slice(0,4),+f.slice(5,7),0));
+ if(f.slice(8)==='01'&&ym(f)===ym(t)&&(t===mEnd||t===ymd(new Date())))return new Date(f+'T12:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+ return fmtD(f)+' to '+fmtD(t)}
+function inRange(i){const p=i.published||'';const[f,t]=span();return p>=f&&p<=t}
 const rangePool=()=>items.filter(inRange);
 const textOf=i=>[i.title,i.summary,i.why,i.geo,(i.entities||[]).join(' '),srcs(i).map(s=>s.name).join(' ')].join(' ').toLowerCase();
 function pool(){const q=st.q.toLowerCase();
@@ -532,14 +551,15 @@ const byKind=i=>!st.kind||(st.kind==='official'?isOff(i):i.category===st.kind);
 const cover=i=>Math.min(srcs(i).length,8)+(i.summary?3:0)+(i.category==='Regulation'?4:0)+(topicsOf(i).length?0:-6);
 const rankTop=l=>[...l].sort((a,b)=>(a.importance||3)-(b.importance||3)||cover(b)-cover(a)||(b.publishedAt||'').localeCompare(a.publishedAt||''));
 const ym=s=>String(s).slice(0,7);
-function monthsNeeded(rid){if(st.saved&&!rid)return [];const r=RANGES.find(x=>x[0]===(rid||st.range))||RANGES[2];if(r[2]<=31&&daysAgo(r[2]-1)>=latestSince)return [];
- const from=ym(daysAgo(r[2]-1));return months.filter(m=>m>=from&&!loadedM.has(m))}
+function monthsNeeded(v){if(st.saved&&!v)return [];const[f,t]=span(v);if(f>=latestSince)return [];
+ const l=months.filter(m=>m>=ym(f)&&m<=ym(t)&&!loadedM.has(m));return !v&&st.show==='old'?l.reverse():l}
 
 function paint(){
  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===st.topic)));
  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===st.kind)));
  document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===st.range)));
  $('fSector').value=st.topic;$('fKind').value=st.kind;$('fRange').value=st.range;$('fShow').value=st.show;
+ {const c=st.range==='custom',[f,t]=span();$('fDates').hidden=!c;$('fFrom').max=$('fTo').max=ymd(new Date());if(c){$('fFrom').value=f;$('fTo').value=t;const whole=f.slice(8)==='01'&&ym(f)===ym(t)&&(t===ymd(new Date(+f.slice(0,4),+f.slice(5,7),0))||t===ymd(new Date()));$('fMonth').value=whole?ym(f):''}}
  $('fSaved').setAttribute('aria-pressed',String(st.saved));$('savedBtn').setAttribute('aria-pressed',String(st.saved));
  $('reset').hidden=!(st.topic||st.kind||st.range!=='week'||st.show!=='all'||st.saved||st.q);
 }
@@ -550,22 +570,23 @@ function render(){
  $('ftitle').textContent=st.saved?'Saved for later':st.q?'Search results':(t?t.name:'Latest');
  if(!loaded)return;
  const p=pool();
- const rl=R()[1].toLowerCase();
+ const rl=st.range==='custom'?rangeLabel():rangeLabel().toLowerCase();
  // top stories for the chosen range
- let tp=p;if(!st.saved&&!st.q&&R()[2]>31){const have=new Set(p.map(i=>i.id));tp=p.concat(topExtra.filter(i=>!have.has(i.id)&&inRange(i)&&(!st.topic||topicsOf(i).includes(st.topic))))}
+ let tp=p;if(!st.saved&&!st.q&&span()[0]<latestSince){const have=new Set(p.map(i=>i.id));tp=p.concat(topExtra.filter(i=>!have.has(i.id)&&inRange(i)&&(!st.topic||topicsOf(i).includes(st.topic))))}
  const rank=rankTop(tp.filter(byKind));
  const lead=rank[0],side=rank.slice(1,5);
  $('topwrap').hidden=!!st.q||st.saved||!lead;
- $('topsub').textContent=`Most covered, policy first. ${R()[1]}${t?', '+t.name:''}.`;
+ $('topsub').textContent=`Most covered, policy first. ${rangeLabel()}${t?', '+t.name:''}.`;
  const wk=items.filter(i=>(i.published||'')>=daysAgo(6)&&(!st.topic||topicsOf(i).includes(st.topic)));const L=n=>n.toLocaleString('en-IN');$('sAll').textContent=L(wk.length);$('sReg').textContent=L(wk.filter(i=>i.category==='Regulation').length);$('sInv').textContent=L(wk.filter(i=>i.category==='Investment').length);$('sOff').textContent=L(wk.filter(isOff).length);
  if(lead){$('lead').className='lead';$('lead').innerHTML=`${lab(lead,ago(lead.publishedAt))}<h2>${link(lead,esc(lead.title))}</h2>${lead.summary?`<p>${esc(lead.summary)}</p>`:''}${lead.why?`<div class="why"><b>Why it matters</b>${esc(lead.why)}</div>`:''}${srcLine(lead,5)}${acts(lead,false)}`}
  $('side').innerHTML=side.map(i=>`<article class="${kc(i)}">${lab(i,ago(i.publishedAt))}<h3>${link(i,esc(i.title))}</h3>${srcLine(i,2)}${acts(i,false)}</article>`).join('');
  const shown=new Set(st.q||st.saved||st.show==='top'?[]:[lead,...side].filter(Boolean).map(i=>i.id));
  let list=p.filter(i=>!shown.has(i.id)&&byKind(i));
  if(st.show==='top')list=rankTop(list.filter(i=>(i.importance||3)<=2||srcs(i).length>=3));
+ else if(st.show==='old')list=list.slice().reverse();
  const need=monthsNeeded();
  $('fcount').textContent=(st.saved?`${list.length} saved`:`${p.filter(byKind).length.toLocaleString('en-IN')} stories, ${rl}`)+(need.length?', more loading as you scroll':'');
- $('fsub').textContent=st.saved?'Kept in this browser':st.show==='top'?'Ranked by coverage':R()[1];
+ $('fsub').textContent=st.saved?'Kept in this browser':st.show==='top'?'Ranked by coverage, '+rangeLabel():st.show==='old'?rangeLabel()+', oldest first':rangeLabel();
  if(!list.length){$('feed').innerHTML=need.length?'<p class="empty">Loading older stories</p>':`<p class="empty">${st.saved?'Nothing saved yet. Use Save on any story.':'Nothing here. Try another sector or a longer time range.'}</p>`;if(need.length)loadMore();return}
  let h='',last='';
  list.slice(0,st.limit).forEach(i=>{if(st.show!=='top'&&i.published!==last){last=i.published;h+=`<div class="day">${esc(dayLabel(last))}</div>`}
@@ -579,13 +600,13 @@ function render(){
 }
 
 // ---------- events ----------
-const setF=(k,v)=>{st[k]=v;st.limit=30;if(k!=='saved')st.saved=false;save();render();if(monthsNeeded().length&&(st.q||k==='range'))loadMore()};
+const setF=(k,v)=>{st[k]=v;st.limit=30;if(k!=='saved')st.saved=false;if(k==='range'&&v==='custom'&&!st.from){st.from=daysAgo(364);st.to=''}save();render();if(monthsNeeded().length&&(st.q||['range','from','to','show'].includes(k)))loadMore()};
 document.addEventListener('click',e=>{
  const sv=e.target.closest('[data-save]');if(sv){toggleSave(sv.dataset.save);return}
  if(e.target.closest('[data-close]')||e.target.id==='scrim'){closePanels();return}
  const go=e.target.closest('[data-go]');if(go){const g=go.dataset.go;if(g==='ask'){openPanel($('ask'),$('askBtn'))}else{closePanels();if(g==='saved')setF('saved',true),$('latest').scrollIntoView();if(g==='how')$('how').scrollIntoView()}return}
  const t=e.target.closest('[data-t]');if(t){setF('topic',t.dataset.t);if(t.closest('#drawer')){closePanels();$('latest').scrollIntoView()}return}
- const r=e.target.closest('[data-r]');if(r){setF('range',r.dataset.r);if(r.closest('#drawer')){closePanels();$('latest').scrollIntoView()}return}
+ const r=e.target.closest('[data-r]');if(r){setF('range',r.dataset.r);if(r.closest('#drawer')){closePanels();$('latest').scrollIntoView();if(r.dataset.r==='custom')setTimeout(()=>$('fFrom').focus(),300)}return}
  const k=e.target.closest('[data-k]');if(k){const v=k.closest('#drawer')?k.dataset.k:(k.dataset.k&&st.kind===k.dataset.k?'':k.dataset.k);setF('kind',v);if(k.closest('#drawer'))closePanels();if(!k.closest('#fbar'))$('latest').scrollIntoView();return}
  const g=e.target.closest('.tog');if(g){const a=g.closest('.item'),open=a.classList.toggle('open');g.textContent=open?'Less':'More';g.setAttribute('aria-expanded',String(open));
   const i=items.find(x=>x.id===a.dataset.id)||saved[a.dataset.id]?.item;if(i)a.querySelector('.srcwrap').innerHTML=open?allSrc(i):srcLine(i,2);return}
@@ -598,7 +619,10 @@ $('fSector').onchange=e=>setF('topic',e.target.value);
 $('fKind').onchange=e=>setF('kind',e.target.value);
 $('fRange').onchange=e=>setF('range',e.target.value);
 $('fShow').onchange=e=>setF('show',e.target.value);
-$('reset').onclick=()=>{Object.assign(st,{topic:'',kind:'',range:'week',show:'all',saved:false,q:'',limit:30});$('q').value='';save();render()};
+$('fFrom').onchange=e=>{if(e.target.value)setF('from',e.target.value)};
+$('fTo').onchange=e=>setF('to',e.target.value);
+$('fMonth').onchange=e=>{const m=e.target.value;if(!m)return;const[y,mo]=m.split('-').map(Number);st.from=m+'-01';st.to=ymd(new Date(y,mo,0));setF('range','custom')};
+$('reset').onclick=()=>{Object.assign(st,{topic:'',kind:'',range:'week',from:'',to:'',show:'all',saved:false,q:'',limit:30});$('q').value='';save();render()};
 let qt;$('q').addEventListener('input',e=>{st.q=e.target.value.trim();st.limit=30;st.saved=false;render();clearTimeout(qt);qt=setTimeout(()=>{if(st.q&&monthsNeeded().length)loadMore()},600)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('drawer').hidden||!$('ask').hidden)){closePanels();return}
  if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}if(e.key==='Escape'&&document.activeElement===$('q')){$('q').value='';st.q='';render();$('q').blur()}});
@@ -616,7 +640,7 @@ let topLoaded=false,loadBusy=false;
 async function loadMore(all,rid){
  if(loadBusy)return;loadBusy=true;
  try{
-  if(!topLoaded&&(RANGES.find(x=>x[0]===(rid||st.range))||RANGES[2])[2]>31){topLoaded=true;const t=await getJson('data/archive/top.json');topExtra=t?.items||[]}
+  if(!topLoaded&&span(rid)[0]<latestSince){topLoaded=true;const t=await getJson('data/archive/top.json');topExtra=t?.items||[]}
   let need=monthsNeeded(rid);
   while(need.length){const m=need[0];loadingM=new Date(m+'-15').toLocaleDateString('en-IN',{month:'long',year:'numeric'});render();
    const d=await getJson('data/archive/'+m+'.json');loadedM.add(m);(d?.items||[]).forEach(i=>arch.set(i.id,i));loadingM=null;combine();
@@ -663,6 +687,7 @@ function readAsk(text){const t=' '+text.toLowerCase()+' ';
  let range=null;
  if(/\btoday\b/.test(t))range='today';else if(/\byesterday\b/.test(t))range='yesterday';
  else if(/(5|five|4|four|3|three|2|two)\s*years?|since 20[12]\d|all time/.test(t))range='all';
+ let from='',to='';const yr=t.match(/\b(?:in|during|for|of)\s+(202[1-6])\b/);if(yr&&!range){range='custom';from=yr[1]+'-01-01';to=yr[1]+'-12-31'}
  else if(/\b(year|12 months|annual)\b/.test(t))range='year';
  else if(/\b(month|30 days|monthly|4 weeks)\b/.test(t))range='month';
  else if(/\b(week|7 days|weekly|fortnight)\b/.test(t))range='week';
@@ -673,10 +698,11 @@ function readAsk(text){const t=' '+text.toLowerCase()+' ';
  if(/\b(invest|plant|factory|capex|crore|mou|expansion)/.test(t))kind=kind?'':'Investment';
  if(/\bofficial|government notice|gazette|pib\b/.test(t))kind='official';
  const words=[...new Set(t.replace(/[^a-z0-9 &-]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOPW.has(w)))];
- return {range:range||(st.range==='today'||st.range==='yesterday'?st.range:st.range||'week'),topic,state,kind,words}}
+ if(!range){range=st.range||'week';from=st.from;to=st.to}
+ return {range,from,to,topic,state,kind,words}}
 async function retrieve(a){
- while(loadBusy)await new Promise(r=>setTimeout(r,200));if(monthsNeeded(a.range).length)await loadMore(true,a.range);
- const r=RANGES.find(x=>x[0]===a.range);const inR=i=>{const p=i.published||'';if(a.range==='today')return p===ymd(new Date());if(a.range==='yesterday')return p===daysAgo(1);return p>=daysAgo(r[2]-1)};
+ while(loadBusy)await new Promise(r=>setTimeout(r,200));if(monthsNeeded(a).length)await loadMore(true,a);
+ const[af,at]=span(a);const inR=i=>{const p=i.published||'';return p>=af&&p<=at};
  let l=items.filter(inR);
  if(a.topic)l=l.filter(i=>topicsOf(i).includes(a.topic)||TOPICS.find(T=>T.id===a.topic).w.test(textOf(i)));
  if(a.state)l=l.filter(i=>textOf(i).includes(a.state));
@@ -685,7 +711,7 @@ async function retrieve(a){
  const sc=i=>{const x=textOf(i),h=(i.title||'').toLowerCase();let s=0;for(const w of a.words){if(h.includes(w))s+=6;else if(x.includes(w))s+=3}
   if(tw&&tw.test(h))s+=8;if(a.state&&h.includes(a.state))s+=6;return s-(i.importance||3)*2+Math.min(srcs(i).length,6)/2+(i.summary?2:0)+(i.category==='Regulation'?1:0)};
  if(!a.topic&&!a.state&&a.words.length){const hit=l.filter(i=>a.words.some(w=>textOf(i).includes(w)));if(hit.length)l=hit}
- return {list:l.map(i=>[sc(i),i]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]),label:[a.topic?TOPICS.find(T=>T.id===a.topic).name:'',a.state?a.state.replace(/\b\w/g,c=>c.toUpperCase()):'',a.kind?(a.kind==='official'?'Official notices':KIND[a.kind]):'',r[1].toLowerCase()].filter(Boolean).join(', ')}}
+ return {list:l.map(i=>[sc(i),i]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]),label:[a.topic?TOPICS.find(T=>T.id===a.topic).name:'',a.state?a.state.replace(/\b\w/g,c=>c.toUpperCase()):'',a.kind?(a.kind==='official'?'Official notices':KIND[a.kind]):'',a.range==='custom'||a.range==='all'?rangeLabel(a):rangeLabel(a).toLowerCase()].filter(Boolean).join(', ')}}
 const cite=(i,n)=>`<sup><a href="${esc(mainUrl(i))}" target="_blank" rel="noopener" title="${esc(i.title)}">${n}</a></sup>`;
 function quickBrief(res){const l=res.list;if(!l.length)return `<p>No Growth Wire stories match <b>${esc(res.label)}</b>. Try a longer time range or fewer words.</p>`;
  const n=k=>l.filter(i=>i.category===k).length;
@@ -737,14 +763,14 @@ async function ask(q){q=q.trim();if(!q||asking)return;asking=true;$('askHint').h
   try{const ans=await askClaude(q,res,body,chat.slice(-4));chat.push({role:'user',content:q},{role:'assistant',content:ans||'(no answer)'});used='Written by Claude'}
   catch(e){body.innerHTML=`<p style="color:var(--red)">${esc(e.message)} Showing a quick brief instead.</p>`+quickBrief(res)}}
  else body.innerHTML=quickBrief(res);
- box.insertAdjacentHTML('beforeend',`<div class="meta"><span>${used} · ${res.list.length} stories · ${esc(res.label)}</span><button data-filter='${esc(JSON.stringify({t:a.topic,k:a.kind,r:a.range}))}'>Show in feed</button>${'speechSynthesis' in window?'<button data-say>Read aloud</button>':''}<button data-copy>Copy</button></div>`);
+ box.insertAdjacentHTML('beforeend',`<div class="meta"><span>${used} · ${res.list.length} stories · ${esc(res.label)}</span><button data-filter='${esc(JSON.stringify({t:a.topic,k:a.kind,r:a.range==='all'?'custom':a.range,f:a.range==='all'?FIRST:a.from,to:a.to}))}'>Show in feed</button>${'speechSynthesis' in window?'<button data-say>Read aloud</button>':''}<button data-copy>Copy</button></div>`);
  c.scrollTop=c.scrollHeight;asking=false}
 $('askForm').addEventListener('submit',e=>{e.preventDefault();const q=$('askQ').value;$('askQ').value='';$('askQ').style.height='';ask(q)});
 $('askQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('askForm').requestSubmit()}});
 $('askQ').addEventListener('input',e=>{e.target.style.height='';e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'});
 $('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
 $('convo').addEventListener('click',e=>{const m=e.target.closest('.msga');if(!m)return;
- if(e.target.matches('[data-filter]')){const f=JSON.parse(e.target.dataset.filter);Object.assign(st,{topic:f.t||'',kind:f.k||'',range:f.r||'week',saved:false,q:'',limit:30});save();closePanels();render();if(monthsNeeded().length)loadMore();$('latest').scrollIntoView()}
+ if(e.target.matches('[data-filter]')){const f=JSON.parse(e.target.dataset.filter);Object.assign(st,{topic:f.t||'',kind:f.k||'',range:f.r||'week',from:f.f||'',to:f.to||'',saved:false,q:'',limit:30});save();closePanels();render();if(monthsNeeded().length)loadMore();$('latest').scrollIntoView()}
  if(e.target.matches('[data-say]')){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m.firstElementChild.innerText);u.lang='en-IN';speechSynthesis.speak(u)}
  if(e.target.matches('[data-copy]')){navigator.clipboard?.writeText(m.firstElementChild.innerText);e.target.textContent='Copied'}});
 // voice input (Chrome and Edge)
