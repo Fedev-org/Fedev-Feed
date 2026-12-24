@@ -230,12 +230,15 @@ def cmd_run(args):
         except Exception as e:
             if getattr(e, "code", None) == 429:
                 if args.wait_429 and time.time() - t0 < (args.minutes - 15) * 60:
+                    print(json.dumps({"google_429_wait": round((time.time() - t0) / 60, 1), "done": counts}), flush=True)
                     save_index(ix); time.sleep(600); continue   # Google asked us to slow down: wait, then go on
                 stop = "google-429"; break
             s = "error"
         if wb_left > 0:
             wb_left -= 1
         counts[s] = counts.get(s, 0) + 1
+        if sum(counts.values()) % 25 == 0:
+            print(json.dumps({"progress": counts, "minutes": round((time.time() - t0) / 60, 1)}), flush=True)
         if sum(counts.values()) % 20 == 0:
             save_index(ix)
         if args.push_every and sum(counts.values()) % args.push_every == 0:
