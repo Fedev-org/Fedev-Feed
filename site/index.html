@@ -282,6 +282,7 @@ footer a{color:var(--indigo)}
    <button class="opt" data-go="saved">Saved for later <small id="dSavedN">0</small></button>
    <button class="opt" data-go="ask">Ask the AI assistant <small>Type or speak</small></button>
    <button class="opt" data-go="how">How it works</button>
+   <button class="opt" data-go="forget">Clear "For you" <small>Forget what this browser learned</small></button>
   </div>
  </div>
 </nav>
@@ -362,7 +363,7 @@ footer a{color:var(--indigo)}
  <div class="sel"><label for="fKind">Type</label><select id="fKind"></select></div>
  <div class="sel"><label for="fRange">Time</label><select id="fRange"></select></div>
  <div class="dates" id="fDates" hidden><div class="sel"><label for="fFrom">From</label><input type="date" id="fFrom" min="2021-12-01"></div><div class="sel"><label for="fTo">To</label><input type="date" id="fTo" min="2021-12-01"></div><div class="sel"><label for="fMonth">Or one month</label><select id="fMonth"></select></div></div>
- <div class="sel"><label for="fShow">Show</label><select id="fShow"><option value="all">Newest first</option><option value="old">Oldest first</option><option value="top">Top stories</option></select></div>
+ <div class="sel"><label for="fShow">Show</label><select id="fShow"><option value="all">Newest first</option><option value="you">For you</option><option value="old">Oldest first</option><option value="top">Top stories</option></select></div>
  <button class="chip" id="fSaved" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
  <button class="reset" id="reset" hidden>Clear filters</button>
  <span class="fcount" id="fcount" role="status"></span>
@@ -480,16 +481,27 @@ try{const s=JSON.parse(localStorage.getItem('gw-view')||'{}');for(const k of ['t
 try{const h=new URLSearchParams(location.hash.slice(1));for(const k of ['topic','kind','range','from','to','show'])if(h.has(k))st[k]=h.get(k);if(h.get('saved')==='1')st.saved=true}catch(e){}
 if(st.range==='all'){st.range='custom';st.from=FIRST;st.to=''}
 if(!RANGES.some(r=>r[0]===st.range))st.range='week';
-if(!['all','old','top'].includes(st.show))st.show='all';
+if(!['all','you','old','top'].includes(st.show))st.show='all';
 const save=()=>{try{localStorage.setItem('gw-view',JSON.stringify({topic:st.topic,kind:st.kind,range:st.range,from:st.from,to:st.to,show:st.show}))}catch(e){}
  const h=new URLSearchParams();if(st.topic)h.set('topic',st.topic);if(st.kind)h.set('kind',st.kind);if(st.range!=='week')h.set('range',st.range);if(st.range==='custom'){if(st.from)h.set('from',st.from);if(st.to)h.set('to',st.to)}if(st.show!=='all')h.set('show',st.show);if(st.saved)h.set('saved','1');
  history.replaceState(null,'',h.toString()?'#'+h:location.pathname+location.search)};
 
 // ---------- saved for later (this browser) ----------
 let saved={};try{saved=JSON.parse(localStorage.getItem('gw-saved')||'{}')}catch(e){}
+// "For you": the sectors, story types and places this browser reads, saves and asks about. It never leaves the browser.
+let taste={};try{taste=JSON.parse(localStorage.getItem('gw-taste')||'{}')}catch(e){}
+const places=i=>(i.geo||'').toLowerCase().split(/,\s*/).filter(Boolean);
+function learn(i,w){if(!i)return;const add=(k,n)=>{taste[k]=Math.min((taste[k]||0)+n,200)};
+ topicsOf(i).forEach(t=>add('t:'+t,w));if(i.category)add('k:'+i.category,w/2);places(i).forEach(g=>add('g:'+g,w/2));
+ try{localStorage.setItem('gw-taste',JSON.stringify(taste))}catch(e){}}
+function learnKey(k,w){taste[k]=Math.min((taste[k]||0)+w,200);try{localStorage.setItem('gw-taste',JSON.stringify(taste))}catch(e){}}
+const tasteN=()=>Object.values(taste).reduce((a,b)=>a+b,0);
+const fit=i=>topicsOf(i).reduce((s,t)=>s+(taste['t:'+t]||0),0)+(taste['k:'+i.category]||0)*.5+places(i).reduce((s,g)=>s+(taste['g:'+g]||0)*.7,0);
+function forYou(list){const now=Date.now();return list.map(i=>{const d=Math.max(0,(now-new Date(i.published||0))/864e5);return[(fit(i)+Math.min(srcs(i).length,6)*.3+(i.summary?.5:0))/(1+d/10),i]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
+function tasteLabel(){const t=Object.entries(taste).filter(([k])=>k.startsWith('t:')).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>TOPICS.find(T=>T.id===k.slice(2))?.name).filter(Boolean);return t.join(', ')}
 const isSaved=i=>!!saved[i.id];
 function toggleSave(id){const i=items.find(x=>x.id===id)||saved[id]?.item||topExtra.find(x=>x.id===id);if(!i)return;
- if(saved[id])delete saved[id];else saved[id]={at:new Date().toISOString(),item:i};
+ if(saved[id])delete saved[id];else{saved[id]={at:new Date().toISOString(),item:i};learn(i,3)}
  try{localStorage.setItem('gw-saved',JSON.stringify(saved))}catch(e){}
  document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`).forEach(b=>paintSave(b,!!saved[id]));countSaved();if(st.saved)render()}
 const paintSave=(b,on)=>{b.classList.toggle('saved',on);b.setAttribute('aria-pressed',String(on));b.lastChild.textContent=on?'Saved':'Save'};
@@ -585,9 +597,10 @@ function render(){
  let list=p.filter(i=>!shown.has(i.id)&&byKind(i));
  if(st.show==='top')list=rankTop(list.filter(i=>(i.importance||3)<=2||srcs(i).length>=3));
  else if(st.show==='old')list=list.slice().reverse();
+ else if(st.show==='you'&&tasteN()>=3)list=forYou(list);
  const need=monthsNeeded();
  $('fcount').textContent=(st.saved?`${list.length} saved`:`${p.filter(byKind).length.toLocaleString('en-IN')} stories, ${rl}`)+(need.length?', more loading as you scroll':'');
- $('fsub').textContent=st.saved?'Kept in this browser':st.show==='top'?'Ranked by coverage, '+rangeLabel():st.show==='old'?rangeLabel()+', oldest first':rangeLabel();
+ $('fsub').textContent=st.saved?'Kept in this browser':st.show==='you'?(tasteN()>=3?'For you: '+(tasteLabel()||'what you read')+' first. '+rangeLabel():'Read, save or ask about a few stories and this learns what you follow. '+rangeLabel()):st.show==='top'?'Ranked by coverage, '+rangeLabel():st.show==='old'?rangeLabel()+', oldest first':rangeLabel();
  if(!list.length){$('feed').innerHTML=need.length?'<p class="empty">Loading older stories</p>':`<p class="empty">${st.saved?'Nothing saved yet. Use Save on any story.':'Nothing here. Try another sector or a longer time range.'}</p>`;if(need.length)loadMore();return}
  let h='',last='';
  list.slice(0,st.limit).forEach(i=>{if(st.show!=='top'&&i.published!==last){last=i.published;h+=`<div class="day">${esc(dayLabel(last))}</div>`}
@@ -601,11 +614,11 @@ function render(){
 }
 
 // ---------- events ----------
-const setF=(k,v)=>{st[k]=v;st.limit=30;if(k!=='saved')st.saved=false;if(k==='range'&&v==='custom'&&!st.from){st.from=daysAgo(364);st.to=''}save();render();if(monthsNeeded().length&&(st.q||['range','from','to','show'].includes(k)))loadMore()};
+const setF=(k,v)=>{if(k==='topic'&&v)learnKey('t:'+v,1);st[k]=v;st.limit=30;if(k!=='saved')st.saved=false;if(k==='range'&&v==='custom'&&!st.from){st.from=daysAgo(364);st.to=''}save();render();if(monthsNeeded().length&&(st.q||['range','from','to','show'].includes(k)))loadMore()};
 document.addEventListener('click',e=>{
  const sv=e.target.closest('[data-save]');if(sv){toggleSave(sv.dataset.save);return}
  if(e.target.closest('[data-close]')||e.target.id==='scrim'){closePanels();return}
- const go=e.target.closest('[data-go]');if(go){const g=go.dataset.go;if(g==='ask'){openPanel($('ask'),$('askBtn'))}else{closePanels();if(g==='saved')setF('saved',true),$('latest').scrollIntoView();if(g==='how')$('how').scrollIntoView()}return}
+ const go=e.target.closest('[data-go]');if(go){const g=go.dataset.go;if(g==='ask'){openPanel($('ask'),$('askBtn'))}else{closePanels();if(g==='saved')setF('saved',true),$('latest').scrollIntoView();if(g==='how')$('how').scrollIntoView();if(g==='forget'){taste={};try{localStorage.removeItem('gw-taste')}catch(e){}render()}}return}
  const t=e.target.closest('[data-t]');if(t){setF('topic',t.dataset.t);if(t.closest('#drawer')){closePanels();$('latest').scrollIntoView()}return}
  const r=e.target.closest('[data-r]');if(r){setF('range',r.dataset.r);if(r.closest('#drawer')){closePanels();$('latest').scrollIntoView();if(r.dataset.r==='custom')setTimeout(()=>$('fFrom').focus(),300)}return}
  const k=e.target.closest('[data-k]');if(k){const v=k.closest('#drawer')?k.dataset.k:(k.dataset.k&&st.kind===k.dataset.k?'':k.dataset.k);setF('kind',v);if(k.closest('#drawer'))closePanels();if(!k.closest('#fbar'))$('latest').scrollIntoView();return}
@@ -620,6 +633,8 @@ $('fSector').onchange=e=>setF('topic',e.target.value);
 $('fKind').onchange=e=>setF('kind',e.target.value);
 $('fRange').onchange=e=>setF('range',e.target.value);
 $('fShow').onchange=e=>setF('show',e.target.value);
+document.addEventListener('click',e=>{const a=e.target.closest('a[target="_blank"]');if(!a)return;const box=a.closest('article,#lead');const sb=box?.querySelector('[data-save]');if(!sb)return;
+ const id=sb.dataset.save;learn(items.find(x=>x.id===id)||topExtra.find(x=>x.id===id),1)},true);
 $('fFrom').onchange=e=>{if(e.target.value)setF('from',e.target.value)};
 $('fTo').onchange=e=>setF('to',e.target.value);
 $('fMonth').onchange=e=>{const m=e.target.value;if(!m)return;const[y,mo]=m.split('-').map(Number);st.from=m+'-01';st.to=ymd(new Date(y,mo,0));setF('range','custom')};
@@ -770,7 +785,7 @@ function claudePrompt(q,res){let t=`From Growth Wire, the Foundation for Economi
 const chat=[];let asking=false;
 async function ask(q){q=q.trim();if(!q||asking)return;asking=true;$('askHint').hidden=true;
  const c=$('convo');c.insertAdjacentHTML('beforeend',`<div class="msgq">${esc(q)}</div><div class="msga"><p>Finding stories</p></div>`);const box=c.lastElementChild;c.scrollTop=c.scrollHeight;
- const a=readAsk(q);let res;try{res=await retrieve(a)}catch(e){res={list:[],label:''}}
+ const a=readAsk(q);if(a.topic)learnKey('t:'+a.topic,2);if(a.state)learnKey('g:'+a.state,1);let res;try{res=await retrieve(a)}catch(e){res={list:[],label:''}}
  const body=document.createElement('div');box.innerHTML='';box.appendChild(body);
  let used='Quick brief';
  if(aiOn()&&res.list.length){body.innerHTML='<p>Writing your brief</p>';
