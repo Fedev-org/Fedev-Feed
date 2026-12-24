@@ -47,7 +47,7 @@ jobs:
           git -C archive-repo config user.email "growth-wire-archive@users.noreply.github.com"
           python -u archive.py run --repo archive-repo \
             --state "archive-repo/state/shard-${{ matrix.shard }}.json" --shard "${{ matrix.shard }}/6" \
-            --no-site --minutes "${{ inputs.minutes || 320 }}" --wayback 400 --push-every 25 --wait-429
+            --no-site --minutes "${{ inputs.minutes || 320 }}" --wayback 400 --push-every 25 --wait-429 --gap 8
 
   publish:
     needs: copy

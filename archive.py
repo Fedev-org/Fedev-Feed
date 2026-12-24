@@ -25,6 +25,8 @@ DATA = os.path.join(HERE, "site", "data")
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
       "Accept-Language": "en-IN,en;q=0.9"}
 MAX_TRIES = 3
+GAP = 1.2          # seconds between Google link lookups (more on GitHub servers)
+last_lookup = 0.0
 
 def load_index():
     try:
@@ -144,6 +146,9 @@ def one(i, repo, ix, use_wb):
     rec["n"] = rec.get("n", 0) + 1
     url = rec.get("u") or i.get("url") or (i.get("sources") or [{}])[0].get("url", "")
     if "news.google.com" in url:
+        global last_lookup
+        time.sleep(max(0.0, last_lookup + GAP - time.time()))
+        last_lookup = time.time()
         try:
             url = collector.decode(url) or ""
         except Exception as e:
@@ -221,6 +226,12 @@ def cmd_run(args):
     ix = load_index()
     todo = [i for i in stories() if i.get("id") and in_shard(i["id"], args.shard) and (i["id"] not in ix or (not ix[i["id"]].get("p") and ix[i["id"]].get("n", 0) < MAX_TRIES))]
     todo.sort(key=lambda i: i.get("publishedAt") or i.get("published", ""), reverse=True)
+    # stories with a direct link need no Google lookup, so do them first
+    goo = lambda i: "news.google.com" in ((ix.get(i["id"], {}).get("u")) or i.get("url") or (i.get("sources") or [{}])[0].get("url", ""))
+    todo.sort(key=goo)
+    global GAP
+    GAP = args.gap
+    waits = 0
     counts, wb_left, stop = {}, args.wayback, ""
     for i in todo:
         if time.time() - t0 > args.minutes * 60:
@@ -229,9 +240,14 @@ def cmd_run(args):
             s = one(i, args.repo, ix, wb_left > 0)
         except Exception as e:
             if getattr(e, "code", None) == 429:
-                if args.wait_429 and time.time() - t0 < (args.minutes - 15) * 60:
-                    print(json.dumps({"google_429_wait": round((time.time() - t0) / 60, 1), "done": counts}), flush=True)
-                    save_index(ix); time.sleep(600); continue   # Google asked us to slow down: wait, then go on
+                pause = 900 if waits < 2 else 1800
+                if args.wait_429 and time.time() - t0 + pause < (args.minutes - 5) * 60:
+                    waits += 1
+                    print(json.dumps({"google_429_wait_min": pause // 60, "at": round((time.time() - t0) / 60, 1), "done": counts}), flush=True)
+                    save_index(ix)
+                    if args.push_every:
+                        push(args.repo, counts)
+                    time.sleep(pause); continue   # Google asked us to slow down: wait, then go on
                 stop = "google-429"; break
             s = "error"
         if wb_left > 0:
@@ -325,6 +341,7 @@ if __name__ == "__main__":
     r.add_argument("--wayback", type=int, default=40); r.add_argument("--no-push", action="store_true")
     r.add_argument("--state", default=""); r.add_argument("--shard", default=""); r.add_argument("--no-site", action="store_true")
     r.add_argument("--push-every", type=int, default=0); r.add_argument("--wait-429", action="store_true")
+    r.add_argument("--gap", type=float, default=1.2)
     c = sp.add_parser("copies"); c.add_argument("--states", required=True); c.add_argument("--out", required=True)
     sp.add_parser("status")
     args = p.parse_args()
