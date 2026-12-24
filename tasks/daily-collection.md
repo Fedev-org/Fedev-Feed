@@ -46,9 +46,9 @@ FIXED LOCATIONS
 - db_query "items" again with the same filter as in step 1, as_file true (follow nextCursor if there is one). Note the saved file path(s).
 - python "HOME\collector.py" sitefile "<saved file>" ["<second file>"] --last-run <the lastRun you just wrote>
   It merges those stories into "HOME\site\data\latest.json" (the last 31 days) and moves older stories into "HOME\site\data\archive\YYYY-MM.json". It prints before, now and moved_to_archive. If now plus moved_to_archive is much smaller than before, stop and report it; do not upload.
-- Save article copies (about 10 minutes; give the command a 15-minute timeout): python "HOME\archive.py" run --repo "ARCHIVE" --minutes 8
+- Article copies are NOT made here any more: the GitHub workflow "Keep article copies" (.github/workflows/archive.yml) does them every 6 hours and publishes site/data/copies. Do not run archive.py run from this task.
   It turns Google News links into publisher links, saves each new article's text to ARCHIVE and pushes it, asks the Wayback Machine for a public copy, and adds these links to the site files. Note its JSON. If it fails or stops early (for example "google-429"), carry on: the next run picks up where it left off.
 - Publish it: git -C "REPO" pull --rebase --quiet, then copy the whole folder "HOME\site\data" over "REPO\site\data" (in Bash: cp -r "HOME/site/data/." "REPO/site/data/"), then git -C "REPO" add site/data and git -C "REPO" commit -m "Update feed <lastRun>" (skip the rest if there is nothing to commit), then git -C "REPO" push. If the push is rejected, pull --rebase and push once more. GitHub rebuilds the website within a few minutes. Never change, add or delete any other file in REPO.
 
 8. REPORT
-Short summary: window, stories reviewed, government items, kept, new vs updated, whether the website was updated, article copies saved and left to do (from archive.py), SharePoint files seen and cues added (id, name, keywords), failures. Delete RUN\chunks and RUN\docs after a successful upload; delete run folders older than 7 days.
+Short summary: window, stories reviewed, government items, kept, new vs updated, whether the website was updated, SharePoint files seen and cues added (id, name, keywords), failures. Delete RUN\chunks and RUN\docs after a successful upload; delete run folders older than 7 days.

@@ -1,0 +1,80 @@
+name: Keep article copies
+
+# Saves a copy of every story's article in the private repo Fedev-org/Growth-Wire-Archive,
+# asks the Wayback Machine for a public copy, and records each article's opening lines.
+# Six jobs share the stories between them (by story id), each on its own GitHub server.
+# The last job writes site/data/copies/YYYY-MM.json (links + opening lines) and republishes the site.
+
+on:
+  schedule:
+    - cron: "30 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: archive
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: Fedev-org/Growth-Wire-Archive
+          ssh-key: ${{ secrets.ARCHIVE_DEPLOY_KEY }}
+          path: archive-repo
+          fetch-depth: 1
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Copy articles
+        run: |
+          git -C archive-repo config user.name "growth-wire-archive"
+          git -C archive-repo config user.email "growth-wire-archive@users.noreply.github.com"
+          python -u archive.py run --repo archive-repo \
+            --state "archive-repo/state/shard-${{ matrix.shard }}.json" --shard "${{ matrix.shard }}/6" \
+            --no-site --minutes 320 --wayback 400 --push-every 150 --wait-429
+
+  publish:
+    needs: copy
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: Fedev-org/Growth-Wire-Archive
+          ssh-key: ${{ secrets.ARCHIVE_DEPLOY_KEY }}
+          path: archive-repo
+          fetch-depth: 1
+          sparse-checkout: state
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Write site copy files
+        run: python archive.py copies --states "archive-repo/state/*.json" --out "$RUNNER_TEMP/copies"
+      - name: Commit and republish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "growth-wire-archive"
+          git config user.email "growth-wire-archive@users.noreply.github.com"
+          for try in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            mkdir -p site/data/copies && cp "$RUNNER_TEMP"/copies/*.json site/data/copies/
+            git add site/data/copies
+            git commit -q -m "Article copies: links and opening lines" || { echo "nothing new"; exit 0; }
+            git push -q origin HEAD:main && break
+            sleep $((try * 7))
+          done
+          gh workflow run pages.yml --ref main
