@@ -32,8 +32,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdro
 .brand{display:flex;align-items:center;gap:14px;text-decoration:none;flex:none}
 .brand img{height:34px;width:auto}
 .brand span{font-size:18px;font-weight:700;color:var(--indigo);padding-left:14px;border-left:1px solid var(--line)}
-nav.links{display:flex;gap:4px;margin-left:auto}
-nav.links a{font-size:14px;color:var(--mute);text-decoration:none;padding:8px 10px;border-radius:8px}
+nav.links{display:flex;gap:2px;margin-left:auto;flex:none}
+nav.links a{white-space:nowrap;font-size:14px;color:var(--mute);text-decoration:none;padding:8px 10px;border-radius:8px}
 nav.links a:hover{color:var(--indigo);background:var(--panel)}
 .srch{position:relative;flex:0 1 280px}
 .srch input{width:100%;height:42px;border:1px solid var(--edge);background:#fff;color:var(--ink);padding:0 36px 0 38px;border-radius:8px;font-size:14px}
@@ -245,7 +245,7 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 footer .w{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding-top:20px;padding-bottom:22px}
 footer a{color:var(--indigo)}
 
-@media(max-width:1180px){nav.links{display:none}.srch{margin-left:auto}}
+@media(max-width:1260px){nav.links{display:none}.srch{margin-left:auto}}
 @media(max-width:960px){.hero .w{grid-template-columns:minmax(0,1fr)}.art{max-width:520px;margin:0 auto}.top,.main{grid-template-columns:minmax(0,1fr)}aside{position:static}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.fcount{width:100%;margin:0}}
 @media(max-width:760px){.hbtn .t{display:none}.hbtn{padding:0 11px}}
 @media(max-width:640px){.mast{height:auto;flex-wrap:wrap;padding:12px 0;gap:10px}.srch{order:9;flex:1 1 100%;margin:0}.srch kbd{display:none}.brand span{font-size:16px}.brand img{height:30px}
@@ -681,7 +681,7 @@ $('unsub').addEventListener('click',async()=>{if(busy||!db||!myId)return;busy=tr
 let cfg={proxy:''};getJson('assistant.json').then(c=>{if(c)cfg=c;modeTxt()});
 const getKey=()=>{try{return localStorage.getItem('gw-key')||''}catch(e){return ''}};
 const aiOn=()=>!!(cfg.proxy||getKey());
-const modeTxt=()=>{$('modeTxt').textContent=aiOn()?'Claude writes your brief from Growth Wire stories':'Quick brief from stored summaries'};
+const modeTxt=()=>{$('modeTxt').style.color='';$('modeTxt').textContent=aiOn()?'Claude writes your brief from Growth Wire stories':'Quick brief from stored summaries'};
 const STOPW=new Set('a an the of in on for to and or with by at from as is are be will its it this that me my i we our you your give tell show brief summary summarise summarize what whats about news updates update latest any all top past last this week weeks month months year years today yesterday india indian please can could would should new changed change happening happened stories story points bullet bullets write make need want sector sectors short quick key main'.split(' '));
 function readAsk(text){const t=' '+text.toLowerCase()+' ';
  let range=null;
@@ -773,13 +773,26 @@ $('convo').addEventListener('click',e=>{const m=e.target.closest('.msga');if(!m)
  if(e.target.matches('[data-filter]')){const f=JSON.parse(e.target.dataset.filter);Object.assign(st,{topic:f.t||'',kind:f.k||'',range:f.r||'week',from:f.f||'',to:f.to||'',saved:false,q:'',limit:30});save();closePanels();render();if(monthsNeeded().length)loadMore();$('latest').scrollIntoView()}
  if(e.target.matches('[data-say]')){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m.firstElementChild.innerText);u.lang='en-IN';speechSynthesis.speak(u)}
  if(e.target.matches('[data-copy]')){navigator.clipboard?.writeText(m.firstElementChild.innerText);e.target.textContent='Copied'}});
-// voice input (Chrome and Edge)
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
-if(!SR)$('mic').hidden=true;
-$('mic').onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='en-IN';rec.interimResults=true;const base=$('askQ').value;
- rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;$('askQ').value=(base?base+' ':'')+s};
- rec.onend=()=>{rec=null;$('mic').classList.remove('rec');$('mic').setAttribute('aria-label','Speak your question');if($('askQ').value.trim())$('askForm').requestSubmit()};
- rec.onerror=()=>{};rec.start();$('mic').classList.add('rec');$('mic').setAttribute('aria-label','Stop listening')};
+// voice input (Chrome and Edge), with clear messages when it cannot listen
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,heard='',quiet=null,failed=false;
+const WINH='Or click in the box and press the Windows key + H to dictate.';
+const MICERR={'not-allowed':'Microphone access is blocked. Click the lock icon next to the web address, allow Microphone, then try again.','service-not-allowed':'This browser has speech input switched off. '+WINH,'audio-capture':'No microphone was found. Check it is plugged in and not muted.','network':'The browser could not reach its speech service. '+WINH,'no-speech':'Nothing was heard. Press the mic and start speaking.','language-not-supported':'Speech input is not available for this language here. '+WINH};
+function micNote(t,bad){const m=$('modeTxt');m.textContent=t;m.style.color=bad?'var(--red)':''}
+function micReset(){rec=null;clearTimeout(quiet);$('mic').classList.remove('rec');$('mic').setAttribute('aria-label','Speak your question');$('mic').title='Speak'}
+$('mic').onclick=async()=>{
+ if(rec){rec.stop();return}
+ if(!SR){micNote('Speaking works in Chrome and Edge. '+WINH,true);return}
+ if(!window.isSecureContext){micNote('Speaking needs the secure (https) address of this site.',true);return}
+ try{const ms=await navigator.mediaDevices.getUserMedia({audio:true});ms.getTracks().forEach(t=>t.stop())}
+ catch(e){micNote(e&&e.name==='NotFoundError'?MICERR['audio-capture']:MICERR['not-allowed'],true);return}
+ rec=new SR();rec.lang='en-IN';rec.interimResults=true;rec.continuous=true;heard='';failed=false;
+ const base=$('askQ').value.trim();
+ rec.onstart=()=>{$('mic').classList.add('rec');$('mic').setAttribute('aria-label','Stop listening');$('mic').title='Stop';micNote('Listening… speak now, then pause or press the mic to stop.')};
+ rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;heard=s.trim();$('askQ').value=(base?base+' ':'')+heard;$('askQ').dispatchEvent(new Event('input'));
+  clearTimeout(quiet);quiet=setTimeout(()=>rec&&rec.stop(),2500)};
+ rec.onerror=e=>{failed=true;micNote(MICERR[e.error]||('Speech input stopped ('+e.error+'). '+WINH),true)};
+ rec.onend=()=>{micReset();if(heard){modeTxt();$('askForm').requestSubmit()}else if(!failed)micNote(MICERR['no-speech'],true)};
+ try{rec.start()}catch(e){micReset();micNote('Speech input could not start. '+WINH,true)}};
 // AI settings
 $('cfgBtn').onclick=()=>{if($('cfg')){$('cfg').remove();return}const k=getKey();
  $('convo').insertAdjacentHTML('beforeend',`<div class="cfg" id="cfg"><b>AI settings</b><p style="margin:6px 0">${cfg.proxy?'Claude is on for FED. ':'Without a key you get a quick brief built from stored summaries. '}To have Claude write briefs with your own Anthropic API key, paste it here. It stays in this browser and goes only to Anthropic.</p>
