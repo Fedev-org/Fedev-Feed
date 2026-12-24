@@ -9,11 +9,13 @@ For each story on the site that has no saved copy yet (newest first) it:
      "orig" (publisher link), "wb" (Wayback copy) and "saved" (path in the private repo).
 
   python archive.py run --repo C:/Users/FED/Growth-Wire-Archive [--minutes 8] [--wayback 40] [--no-push]
+  python archive.py run --repo ARCHIVE --state ARCHIVE/state/shard-2.json --shard 2/6 --no-site   (GitHub servers)
+  python archive.py copies --states "ARCHIVE/state/*.json" --out site/data/copies   (site files: links + opening lines)
   python archive.py status
 
 Standard library only. Gentle: one request at a time, pauses between sites.
 """
-import os, re, sys, json, time, html, argparse, subprocess, urllib.request, urllib.parse
+import os, re, sys, json, time, html, glob, zlib, argparse, subprocess, urllib.request, urllib.parse
 from datetime import datetime
 import collector
 from collector import IST, HERE
@@ -53,7 +55,14 @@ def get(url, timeout=30, binary=False):
     r = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout)
     ctype = r.headers.get("Content-Type", "")
     body = r.read(25_000_000)
-    return r.geturl(), ctype, (body if binary or "pdf" in ctype else body.decode(r.headers.get_content_charset() or "utf-8", "replace"))
+    if binary or "pdf" in ctype:
+        return r.geturl(), ctype, body
+    for cs in (r.headers.get_content_charset(), "utf-8"):
+        try:
+            return r.geturl(), ctype, body.decode(cs or "utf-8")
+        except (UnicodeDecodeError, LookupError):
+            pass
+    return r.geturl(), ctype, body.decode("cp1252", "replace")
 
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 DROP = re.compile(r"<(script|style|noscript|svg|nav|header|footer|aside|form|iframe|figure)[^>]*>.*?</\1>", re.S | re.I)
@@ -69,6 +78,29 @@ def extract(page):
             if not paras or paras[-1] != t:
                 paras.append(t)
     return "\n\n".join(paras)
+
+BYLINE = re.compile(r"^(by |updated|published|last updated|written by|edited by|read more|also read|advertisement|image:|photo:|file photo)", re.I)
+JUNK = re.compile(r"subscri|premium|unlock|sign in|log ?in|newsletter|download (the|our)|click here|cookie|advertis|what (are|is) |follow us|whatsapp|telegram|copyright|all rights|\bmenu\b|desktop mode|republish|trusted source| \| ", re.I)
+STOP = set("the a an and or of to in on for with by from at as is are was were be has have its it this that india indian govt government new rs crore says said will".split())
+def excerpt(text, title="", limit=300):
+    """The article's opening sentences, for stories that have no Growth Wire summary.
+    Only a paragraph that reads like the story (shares words with the headline) is used, so site boilerplate is skipped."""
+    tw = {w for w in re.findall(r"[a-z0-9]+", title.lower()) if len(w) > 3 and w not in STOP}
+    for n, para in enumerate((text or "").split("\n\n")):
+        if n > 12:
+            break
+        t = para.strip()
+        if len(t) < 100 or len(t.split()) < 15 or BYLINE.search(t) or JUNK.search(t) or t.startswith("Full document saved"):
+            continue
+        pw = set(re.findall(r"[a-z0-9]+", t.lower()))
+        if tw and len(tw & pw) < min(2, len(tw)):
+            continue
+        if len(t) <= limit:
+            return t
+        cut = t[:limit]
+        end = max(cut.rfind(". "), cut.rfind("? "), cut.rfind("! "))
+        return (cut[:end + 1] if end > 120 else cut[:cut.rfind(" ")] + "...").strip()
+    return ""
 
 def snapshot(url):
     """The Wayback Machine's existing copy of a page, or ''."""
@@ -114,17 +146,18 @@ def one(i, repo, ix, use_wb):
     if "news.google.com" in url:
         try:
             url = collector.decode(url) or ""
-            url = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), url)
         except Exception as e:
             if getattr(e, "code", None) == 429:
                 raise
             url = ""
         time.sleep(1.2)
+    url = re.sub(r"\\+u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), url or "")
     if not url:
         rec["s"] = "no-link"; ix[i["id"]] = rec; return "no-link"
     rec["u"] = url
     pub = (i.get("published") or datetime.now(IST).strftime("%Y-%m-%d"))
     rel = f"articles/{pub[:4]}/{pub[5:7]}/{i['id']}"
+    rec["m"] = pub[:7]
     status, text = "ok", ""
     try:
         final, ctype, body = get(url)
@@ -136,6 +169,9 @@ def one(i, repo, ix, use_wb):
             text = extract(body)
             if len(text) < 400:
                 status = "thin"
+            x = excerpt(text, i.get("title", ""))
+            if x:
+                rec["x"] = x
     except Exception as e:
         status = "fetch-failed"
     wb = rec.get("wb", "")
@@ -170,10 +206,20 @@ def refresh_site(ix):
 def git(repo, *a):
     return subprocess.run(["git", "-C", repo, *a], capture_output=True, text=True)
 
+def in_shard(sid, shard):
+    if not shard:
+        return True
+    k, n = (int(x) for x in shard.split("/"))
+    return zlib.crc32(sid.encode()) % n == k - 1
+
 def cmd_run(args):
+    global INDEX
+    if args.state:
+        INDEX = args.state
+        os.makedirs(os.path.dirname(os.path.abspath(INDEX)), exist_ok=True)
     t0 = time.time()
     ix = load_index()
-    todo = [i for i in stories() if i.get("id") and (i["id"] not in ix or (not ix[i["id"]].get("p") and ix[i["id"]].get("n", 0) < MAX_TRIES))]
+    todo = [i for i in stories() if i.get("id") and in_shard(i["id"], args.shard) and (i["id"] not in ix or (not ix[i["id"]].get("p") and ix[i["id"]].get("n", 0) < MAX_TRIES))]
     todo.sort(key=lambda i: i.get("publishedAt") or i.get("published", ""), reverse=True)
     counts, wb_left, stop = {}, args.wayback, ""
     for i in todo:
@@ -183,6 +229,8 @@ def cmd_run(args):
             s = one(i, args.repo, ix, wb_left > 0)
         except Exception as e:
             if getattr(e, "code", None) == 429:
+                if args.wait_429 and time.time() - t0 < (args.minutes - 15) * 60:
+                    save_index(ix); time.sleep(600); continue   # Google asked us to slow down: wait, then go on
                 stop = "google-429"; break
             s = "error"
         if wb_left > 0:
@@ -190,6 +238,8 @@ def cmd_run(args):
         counts[s] = counts.get(s, 0) + 1
         if sum(counts.values()) % 20 == 0:
             save_index(ix)
+        if args.push_every and sum(counts.values()) % args.push_every == 0:
+            push(args.repo, counts)
     save_index(ix)
     # collect Wayback copies requested on earlier runs
     got = 0
@@ -201,19 +251,60 @@ def cmd_run(args):
             if wb:
                 v["wb"] = wb; got += 1
     save_index(ix)
-    refresh_site(ix)
+    if not args.no_site:
+        refresh_site(ix)
     pushed = ""
     if not args.no_push and counts:
-        git(args.repo, "pull", "--rebase", "-q")
-        git(args.repo, "add", "-A")
-        c = git(args.repo, "commit", "-q", "-m", f"Archive {sum(counts.values())} articles {datetime.now(IST).strftime('%Y-%m-%d %H:%M')}")
-        if c.returncode == 0:
-            p = git(args.repo, "push", "-q")
-            pushed = "pushed" if p.returncode == 0 else "push failed: " + p.stderr[-200:]
+        pushed = push(args.repo, counts)
     left = len(todo) - sum(counts.values())
     print(json.dumps({"done": counts, "wayback_collected": got, "left": left, "stopped": stop or "finished", "git": pushed,
                       "with_copy": sum(1 for v in ix.values() if v.get("p")), "with_wayback": sum(1 for v in ix.values() if v.get("wb")),
                       "minutes": round((time.time() - t0) / 60, 1)}))
+
+def push(repo, counts):
+    git(repo, "add", "-A")
+    c = git(repo, "commit", "-q", "-m", f"Archive {sum(counts.values())} articles {datetime.now(IST).strftime('%Y-%m-%d %H:%M')}")
+    if c.returncode != 0:
+        return "nothing new"
+    for _ in range(5):
+        git(repo, "pull", "--rebase", "-q")
+        p = git(repo, "push", "-q")
+        if p.returncode == 0:
+            return "pushed"
+        time.sleep(5)
+    return "push failed: " + p.stderr[-200:]
+
+def cmd_copies(args):
+    """Per-month site files: id -> o (publisher link), w (Wayback), s (path in the private repo), x (opening lines)."""
+    ix = {}
+    for f in sorted(glob.glob(args.states)):
+        try:
+            ix.update(json.load(open(f, encoding="utf-8")))
+        except ValueError:
+            pass
+    months = {}
+    for sid, v in ix.items():
+        e = {}
+        if v.get("u") and len(v["u"]) < 400:
+            e["o"] = v["u"]
+        if v.get("wb"):
+            e["w"] = v["wb"]
+        if v.get("p"):
+            e["s"] = v["p"]
+        if v.get("x"):
+            e["x"] = v["x"]
+        m = v.get("m") or (v.get("p") or "")[9:16].replace("/", "-")
+        if e and re.fullmatch(r"\d{4}-\d{2}", m or ""):
+            months.setdefault(m, {})[sid] = e
+    os.makedirs(args.out, exist_ok=True)
+    for m, d in months.items():
+        tmp = os.path.join(args.out, m + ".json.tmp")
+        json.dump(d, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+        os.replace(tmp, os.path.join(args.out, m + ".json"))
+    json.dump(sorted(months), open(os.path.join(args.out, "index.json"), "w"), separators=(",", ":"))
+    print(json.dumps({"tried": len(ix), "months": len(months), "entries": sum(len(d) for d in months.values()),
+                      "with_copy": sum(1 for v in ix.values() if v.get("p")), "with_lines": sum(1 for v in ix.values() if v.get("x")),
+                      "with_wayback": sum(1 for v in ix.values() if v.get("wb"))}))
 
 def cmd_status(args):
     ix = load_index()
@@ -229,6 +320,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(); sp = p.add_subparsers(dest="cmd", required=True)
     r = sp.add_parser("run"); r.add_argument("--repo", required=True); r.add_argument("--minutes", type=float, default=8)
     r.add_argument("--wayback", type=int, default=40); r.add_argument("--no-push", action="store_true")
+    r.add_argument("--state", default=""); r.add_argument("--shard", default=""); r.add_argument("--no-site", action="store_true")
+    r.add_argument("--push-every", type=int, default=0); r.add_argument("--wait-429", action="store_true")
+    c = sp.add_parser("copies"); c.add_argument("--states", required=True); c.add_argument("--out", required=True)
     sp.add_parser("status")
     args = p.parse_args()
-    {"run": cmd_run, "status": cmd_status}[args.cmd](args)
+    {"run": cmd_run, "status": cmd_status, "copies": cmd_copies}[args.cmd](args)

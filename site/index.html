@@ -253,6 +253,7 @@ footer a{color:var(--indigo)}
  .fbar{position:static}.sel,.sel select{flex:1 1 140px;max-width:none;width:100%}.day{top:var(--hh,120px)}aside{top:auto}#savedBtn{margin-left:auto}}
 @media(max-width:480px){.brand img{display:none}.brand span{border:0;padding:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+.item p.ex{color:var(--ink-2,#3b4a5c)}.item p.ex span{color:var(--faint);font-weight:700;margin-right:2px}
 </style>
 </head>
 <body>
@@ -403,7 +404,7 @@ footer a{color:var(--indigo)}
  <details class="card"><summary>Government sites read directly</summary><ul>
   <li>PIB (every English release)</li><li>DGFT notices and circulars</li><li>BIS Quality Control Orders</li><li>Reserve Bank of India</li><li>DPIIT</li><li>MeitY</li><li>Labour and Employment</li><li>Textiles</li><li>MSME</li><li>Housing and Urban Affairs</li><li>Tourism</li><li>Skill Development</li><li>New and Renewable Energy</li><li>Science and Technology</li><li>Legislative Department</li><li>Economic Affairs</li><li>Heavy Industries</li><li>Youth Affairs and Sports</li><li>MoEFCC</li><li>India Semiconductor Mission</li><li>NITI Aayog</li><li>DGTR</li><li>GST Council</li><li>National Medical Commission</li><li>Invest India</li><li>PRS bill tracker</li>
  </ul></details>
- <p class="note">Summaries are automated. Check the source before citing. Older stories marked "Headline only" have no summary yet.</p>
+ <p class="note">Summaries are automated. Check the source before citing. Older stories show the article's opening lines once we hold a copy, and "Headline only" until then.</p>
 </div></section>
 <footer><div class="w"><span>Growth Wire by Foundation for Economic Development.</span><a href="#">Back to top ↑</a></div></footer>
 
@@ -522,7 +523,7 @@ const link=(i,txt)=>{const u=mainUrl(i);return u?`<a href="${esc(u)}" target="_b
 const srcLine=(i,max)=>{const s=srcs(i);if(!s.length)return '';const a=x=>safe(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`:esc(x.name);
  return `<div class="src">${s.slice(0,max).map(a).join(', ')}${s.length>max?` <span class="rest">+${s.length-max} more</span>`:''}</div>`};
 const allSrc=i=>{const s=srcs(i);return s.length?`<div class="src">Sources: ${s.map(x=>safe(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`:esc(x.name)).join(', ')}</div>`:''};
-const lab=(i,t)=>`<div class="lab">${isNew(i)?'<span class="new" title="New since your last visit"></span>':''}${isOff(i)?'<span class="off">OFFICIAL</span>':''}<span class="kind k-${esc(i.category)}">${esc(KIND[i.category]||'Update')}</span>${i.geo?`<span>${esc(i.geo)}</span>`:''}${i.amount?`<span>${esc(i.amount)}</span>`:''}${t?`<span>${esc(t)}</span>`:''}${i.tier==='headline'?'<span class="hl">Headline only</span>':''}</div>`;
+const lab=(i,t)=>`<div class="lab">${isNew(i)?'<span class="new" title="New since your last visit"></span>':''}${isOff(i)?'<span class="off">OFFICIAL</span>':''}<span class="kind k-${esc(i.category)}">${esc(KIND[i.category]||'Update')}</span>${i.geo?`<span>${esc(i.geo)}</span>`:''}${i.amount?`<span>${esc(i.amount)}</span>`:''}${t?`<span>${esc(t)}</span>`:''}${i.tier==='headline'&&!i.excerpt?'<span class="hl">Headline only</span>':''}</div>`;
 const BM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 const copies=i=>{const a=[];if(safe(i.wb))a.push(`<a class="act" href="${esc(i.wb)}" target="_blank" rel="noopener" title="Copy saved by the Internet Archive">Archived copy</a>`);
  if(i.saved&&/^articles\/[\w\/.-]+$/.test(i.saved))a.push(`<a class="act" href="${esc(ARCHIVE_REPO+i.saved)}" target="_blank" rel="noopener" title="Full text in the private FED archive. GitHub sign-in needed.">FED copy</a>`);
@@ -591,7 +592,7 @@ function render(){
  let h='',last='';
  list.slice(0,st.limit).forEach(i=>{if(st.show!=='top'&&i.published!==last){last=i.published;h+=`<div class="day">${esc(dayLabel(last))}</div>`}
   const extra=i.why||srcs(i).length>2||i.wb||i.saved;
-  h+=`<article class="item ${kc(i)}" data-id="${esc(i.id)}">${lab(i,st.show==='top'||st.saved?dayLabel(i.published):tm(i))}<h3>${link(i,esc(i.title))}</h3>${i.summary?`<p>${esc(i.summary)}</p>`:''}${i.why?`<div class="why"><b>Why it matters</b>${esc(i.why)}</div>`:''}<div class="srcwrap">${srcLine(i,2)}</div>${acts(i,extra)}</article>`});
+  h+=`<article class="item ${kc(i)}" data-id="${esc(i.id)}">${lab(i,st.show==='top'||st.saved?dayLabel(i.published):tm(i))}<h3>${link(i,esc(i.title))}</h3>${i.summary?`<p>${esc(i.summary)}</p>`:i.excerpt?`<p class="ex"><span>From the article:</span> ${esc(i.excerpt)}</p>`:''}${i.why?`<div class="why"><b>Why it matters</b>${esc(i.why)}</div>`:''}<div class="srcwrap">${srcLine(i,2)}</div>${acts(i,extra)}</article>`});
  if(list.length>st.limit||need.length)h+=`<button class="btn ghost morebtn" id="more">${list.length>st.limit?'Show more':'Load older stories'}</button>`;
  if(loadingM)h+=`<p class="loadnote">Loading ${esc(loadingM)}</p>`;
  $('feed').innerHTML=h;
@@ -632,7 +633,13 @@ fillMenus();countSaved();render();
 // ---------- data ----------
 // latest.json = the last month. Older months sit in data/archive/YYYY-MM.json and load only when a longer range or a search needs them.
 const when=i=>(i.published||'')+(i.publishedAt||'');
-function combine(){const m=new Map();for(const l of [arch.values(),latest,live])for(const i of l)m.set(i.id,i);items=[...m.values()].sort((a,b)=>when(b).localeCompare(when(a)));loaded=true;render()}
+// data/copies/YYYY-MM.json: our saved copy of each article (publisher link, Wayback copy, FED copy, opening lines)
+const cpy=new Map(),cpyDone=new Set();let cpyMonths=null;
+async function loadCopies(list){if(!cpyMonths)cpyMonths=new Set((await getJson('data/copies/index.json'))||[]);
+ const want=list.filter(m=>cpyMonths.has(m)&&!cpyDone.has(m));want.forEach(m=>cpyDone.add(m));
+ const got=await Promise.all(want.map(m=>getJson('data/copies/'+m+'.json')));got.forEach(d=>{if(d)for(const k in d)cpy.set(k,d[k])});return want.length}
+const withCopy=i=>{const e=cpy.get(i.id);if(e){if(e.o&&!i.orig)i.orig=e.o;if(e.w&&!i.wb)i.wb=e.w;if(e.s&&!i.saved)i.saved=e.s;if(e.x)i.excerpt=e.x}return i};
+function combine(){const m=new Map();for(const l of [arch.values(),latest,live])for(const i of l)m.set(i.id,withCopy(i));items=[...m.values()].sort((a,b)=>when(b).localeCompare(when(a)));loaded=true;render()}
 let lastRun='';
 function setRun(t){if(t&&(!lastRun||new Date(t)>new Date(lastRun))){lastRun=t;$('upd').textContent='Updated '+ago(t)}}
 const getJson=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -643,11 +650,13 @@ async function loadMore(all,rid){
   if(!topLoaded&&span(rid)[0]<latestSince){topLoaded=true;const t=await getJson('data/archive/top.json');topExtra=t?.items||[]}
   let need=monthsNeeded(rid);
   while(need.length){const m=need[0];loadingM=new Date(m+'-15').toLocaleDateString('en-IN',{month:'long',year:'numeric'});render();
-   const d=await getJson('data/archive/'+m+'.json');loadedM.add(m);(d?.items||[]).forEach(i=>arch.set(i.id,i));loadingM=null;combine();
+   const[d]=await Promise.all([getJson('data/archive/'+m+'.json'),loadCopies([m])]);loadedM.add(m);(d?.items||[]).forEach(i=>arch.set(i.id,i));loadingM=null;combine();
    need=monthsNeeded(rid);if(!(st.q||all)&&pool().filter(byKind).length>st.limit)break}
  }finally{loadBusy=false;loadingM=null}
  render()}
-const files=Promise.all([getJson('data/latest.json'),getJson('data/archive/index.json')]).then(([n,ix])=>{latest=n?.items||[];latestSince=n?.since||daysAgo(31);months=Object.keys(ix?.months||{}).sort().reverse();setRun(n?.lastRun);if(latest.length)combine();if(monthsNeeded().length)loadMore()});
+const files=Promise.all([getJson('data/latest.json'),getJson('data/archive/index.json')]).then(([n,ix])=>{latest=n?.items||[];latestSince=n?.since||daysAgo(31);months=Object.keys(ix?.months||{}).sort().reverse();setRun(n?.lastRun);if(latest.length)combine();if(monthsNeeded().length)loadMore();
+ const lm=[];for(let d=new Date(latestSince.slice(0,7)+'-01');d<=new Date();d.setMonth(d.getMonth()+1))lm.push(d.toISOString().slice(0,7));
+ loadCopies(lm).then(n=>{if(n)combine()})});
 const noSub=()=>{$('subform').hidden=true;$('subbox').querySelector('p').textContent='For the FED team. Ask the Growth Wire team to join.'};
 
 (async()=>{
@@ -715,7 +724,7 @@ async function retrieve(a){
 const cite=(i,n)=>`<sup><a href="${esc(mainUrl(i))}" target="_blank" rel="noopener" title="${esc(i.title)}">${n}</a></sup>`;
 function quickBrief(res){const l=res.list;if(!l.length)return `<p>No Growth Wire stories match <b>${esc(res.label)}</b>. Try a longer time range or fewer words.</p>`;
  const n=k=>l.filter(i=>i.category===k).length;
- const line=(i,j)=>`<li><b>${link(i,esc(i.title))}</b>${i.summary?` ${esc(i.summary)}`:''} <span style="color:var(--faint)">${esc(dayLabel(i.published))}${i.amount?' · '+esc(i.amount):''}${i.geo?' · '+esc(i.geo):''}</span></li>`;
+ const line=(i,j)=>`<li><b>${link(i,esc(i.title))}</b>${i.summary||i.excerpt?` ${esc(i.summary||i.excerpt)}`:''} <span style="color:var(--faint)">${esc(dayLabel(i.published))}${i.amount?' · '+esc(i.amount):''}${i.geo?' · '+esc(i.geo):''}</span></li>`;
  const sect=(h,arr)=>arr.length?`<h4>${h}</h4><ul>${arr.map(line).join('')}</ul>`:'';
  const top=l.slice(0,40);
  return `<p><b>${l.length} stories</b> (${n('Regulation')} policy, ${n('Investment')} investment, ${n('Development')} updates), ${esc(res.label)}.</p>`+
@@ -735,7 +744,7 @@ Rules:
 - Never use em dashes.`;
 async function askClaude(q,res,el,history){
  const refs=res.list.slice(0,60);
- const ctx=refs.map((i,j)=>`[${j+1}] ${i.published} | ${KIND[i.category]||'Update'}${isOff(i)?' | Official':''}${i.geo?' | '+i.geo:''}${i.amount?' | '+i.amount:''}\n${i.title}${i.summary?'\n'+i.summary:''}${i.why?'\nWhy it matters: '+i.why:''}\nSource: ${srcs(i).map(s=>s.name).slice(0,3).join(', ')}`).join('\n\n');
+ const ctx=refs.map((i,j)=>`[${j+1}] ${i.published} | ${KIND[i.category]||'Update'}${isOff(i)?' | Official':''}${i.geo?' | '+i.geo:''}${i.amount?' | '+i.amount:''}\n${i.title}${i.summary?'\n'+i.summary:i.excerpt?'\nFrom the article: '+i.excerpt:''}${i.why?'\nWhy it matters: '+i.why:''}\nSource: ${srcs(i).map(s=>s.name).slice(0,3).join(', ')}`).join('\n\n');
  const body={model:"claude-opus-5-5",max_tokens:4000,stream:true,output_config:{effort:"low"},fallbacks:"default",system:SYS,
   messages:[...history,{role:"user",content:`Stories (${res.label}, ${res.list.length} matched, ${refs.length} shown):\n\n${ctx||'(none)'}\n\nRequest: ${q}`}]};
  const key=getKey();
@@ -755,7 +764,7 @@ async function askClaude(q,res,el,history){
  el.innerHTML=md(text,refs);return text}
 // hand the question and its stories to the reader's own Claude (claude.ai), so they can chart, compare and keep going there
 function claudePrompt(q,res){let t=`From Growth Wire, the Foundation for Economic Development's feed of India industry, investment and policy news (https://fedev-org.github.io/Growth-Wire/). These are the stories that matched my question (${res.label}, ${res.list.length} in all; the most relevant are below).\n\nMy request: ${q}\n\nUse these stories first and cite them by number. Add charts, tables or comparisons if they help.\n\n`;
- let n=0;for(const i of res.list){const u=i.orig||mainUrl(i);const ln=`[${n+1}] ${i.published} | ${i.title}${i.summary?' | '+i.summary:''}${i.amount?' | '+i.amount:''} | ${u.length<220?u:srcs(i).map(x=>x.name).slice(0,2).join(', ')}\n`;
+ let n=0;for(const i of res.list){const u=i.orig||mainUrl(i);const ln=`[${n+1}] ${i.published} | ${i.title}${i.summary||i.excerpt?' | '+(i.summary||i.excerpt):''}${i.amount?' | '+i.amount:''} | ${u.length<220?u:srcs(i).map(x=>x.name).slice(0,2).join(', ')}\n`;
   if(t.length+ln.length>6500||n>=30)break;t+=ln;n++}
  return t}
 const chat=[];let asking=false;
