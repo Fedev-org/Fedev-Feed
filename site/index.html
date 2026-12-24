@@ -753,6 +753,11 @@ async function askClaude(q,res,el,history){
    else if(d.type==='error')throw new Error(d.error?.message||'Stream error')}}
  if(stop==='refusal'&&!text)text='Claude could not answer this one. Try rephrasing.';
  el.innerHTML=md(text,refs);return text}
+// hand the question and its stories to the reader's own Claude (claude.ai), so they can chart, compare and keep going there
+function claudePrompt(q,res){let t=`From Growth Wire, the Foundation for Economic Development's feed of India industry, investment and policy news (https://fedev-org.github.io/Growth-Wire/). These are the stories that matched my question (${res.label}, ${res.list.length} in all; the most relevant are below).\n\nMy request: ${q}\n\nUse these stories first and cite them by number. Add charts, tables or comparisons if they help.\n\n`;
+ let n=0;for(const i of res.list){const u=i.orig||mainUrl(i);const ln=`[${n+1}] ${i.published} | ${i.title}${i.summary?' | '+i.summary:''}${i.amount?' | '+i.amount:''} | ${u.length<220?u:srcs(i).map(x=>x.name).slice(0,2).join(', ')}\n`;
+  if(t.length+ln.length>6500||n>=30)break;t+=ln;n++}
+ return t}
 const chat=[];let asking=false;
 async function ask(q){q=q.trim();if(!q||asking)return;asking=true;$('askHint').hidden=true;
  const c=$('convo');c.insertAdjacentHTML('beforeend',`<div class="msgq">${esc(q)}</div><div class="msga"><p>Finding stories</p></div>`);const box=c.lastElementChild;c.scrollTop=c.scrollHeight;
@@ -763,7 +768,8 @@ async function ask(q){q=q.trim();if(!q||asking)return;asking=true;$('askHint').h
   try{const ans=await askClaude(q,res,body,chat.slice(-4));chat.push({role:'user',content:q},{role:'assistant',content:ans||'(no answer)'});used='Written by Claude'}
   catch(e){body.innerHTML=`<p style="color:var(--red)">${esc(e.message)} Showing a quick brief instead.</p>`+quickBrief(res)}}
  else body.innerHTML=quickBrief(res);
- box.insertAdjacentHTML('beforeend',`<div class="meta"><span>${used} · ${res.list.length} stories · ${esc(res.label)}</span><button data-filter='${esc(JSON.stringify({t:a.topic,k:a.kind,r:a.range==='all'?'custom':a.range,f:a.range==='all'?FIRST:a.from,to:a.to}))}'>Show in feed</button>${'speechSynthesis' in window?'<button data-say>Read aloud</button>':''}<button data-copy>Copy</button></div>`);
+ box.insertAdjacentHTML('beforeend',`<div class="meta"><span>${used} · ${res.list.length} stories · ${esc(res.label)}</span><button data-filter='${esc(JSON.stringify({t:a.topic,k:a.kind,r:a.range==='all'?'custom':a.range,f:a.range==='all'?FIRST:a.from,to:a.to}))}'>Show in feed</button>${'speechSynthesis' in window?'<button data-say>Read aloud</button>':''}<button data-copy>Copy</button>${res.list.length?'<button data-claude>Open in your Claude</button>':''}</div>`);
+ box.dataset.prompt=res.list.length?claudePrompt(q,res):'';
  c.scrollTop=c.scrollHeight;asking=false}
 $('askForm').addEventListener('submit',e=>{e.preventDefault();const q=$('askQ').value;$('askQ').value='';$('askQ').style.height='';ask(q)});
 $('askQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('askForm').requestSubmit()}});
@@ -772,6 +778,7 @@ $('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)a
 $('convo').addEventListener('click',e=>{const m=e.target.closest('.msga');if(!m)return;
  if(e.target.matches('[data-filter]')){const f=JSON.parse(e.target.dataset.filter);Object.assign(st,{topic:f.t||'',kind:f.k||'',range:f.r||'week',from:f.f||'',to:f.to||'',saved:false,q:'',limit:30});save();closePanels();render();if(monthsNeeded().length)loadMore();$('latest').scrollIntoView()}
  if(e.target.matches('[data-say]')){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m.firstElementChild.innerText);u.lang='en-IN';speechSynthesis.speak(u)}
+ if(e.target.matches('[data-claude]'))window.open('https://claude.ai/new?q='+encodeURIComponent(m.dataset.prompt),'_blank','noopener');
  if(e.target.matches('[data-copy]')){navigator.clipboard?.writeText(m.firstElementChild.innerText);e.target.textContent='Copied'}});
 // voice input (Chrome and Edge), with clear messages when it cannot listen
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,heard='',quiet=null,failed=false;
